@@ -26,7 +26,7 @@ function problemDescHtml(p) {
   const ch = chapterOf(p.chapterId);
   const solved = isSolved(p.id);
   const paras = p.description.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-  const hues = ['#c9a84c', '#dbb95c', '#2d7d46', '#3aa05c', '#7fb069', '#a8b5c0'];
+  const hues = ['#4a7db5', '#5a8dc5', '#2d7d46', '#3aa05c', '#7fb069', '#8ab8e8'];
   const tags = p.tags.map(function (t, i) {
     const c = hues[i % hues.length];
     return '<i class="tag" style="background:' + c + '1a;color:' + c + '">' + esc(t) + '</i>';

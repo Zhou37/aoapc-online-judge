@@ -22,7 +22,7 @@ function toast(msg) {
 /* ==================== 书籍 / 章节 / 题目 索引 ==================== */
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
-  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#c9a84c', color2: '#dbb95c', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~8 章共 60 道例题与习题。' },
+  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#4a7db5', color2: '#5a8dc5', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~8 章共 60 道例题与习题。' },
   { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#2d7d46', color2: '#3aa05c', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }
@@ -81,9 +81,21 @@ function router() {
   const h = location.hash || '#/';
   for (let i = 0; i < routes.length; i++) {
     const mm = h.match(routes[i].re);
-    if (mm) { routes[i].fn(mm); return; }
+    if (mm) { routes[i].fn(mm); animateIn(); return; }
   }
   viewHome(null);
+  animateIn();
+}
+/* 视图切换淡入 */
+function animateIn() {
+  const els = [$('#view'), $('#pdescPanel')];
+  for (let i = 0; i < els.length; i++) {
+    const el = els[i];
+    if (!el || el.classList.contains('hidden')) continue;
+    el.classList.remove('page-anim');
+    void el.offsetWidth;
+    el.classList.add('page-anim');
+  }
 }
 function go(hash) { location.hash = hash; }
 
@@ -96,21 +108,60 @@ function hideProblemPanel() {
   $('#view').classList.remove('hidden');
 }
 
-/* ==================== 侧边栏（章节目录树） ==================== */
-function renderSidebar(bookId) {
-  const b = bookOf(bookId);
-  const chs = CHAPTERS.filter(function (c) { return c.book === bookId; });
-  $('#sideBookSwitch').innerHTML = BOOKS.map(function (x) {
-    return '<button class="side-book' + (x.id === bookId ? ' active' : '') + '" data-nav="#/book/' + x.id + '">' + esc(x.short) + '</button>';
+/* ==================== 侧边栏（书籍手风琴 + 章节目录树） ==================== */
+/* 书籍展开状态持久化：aoapc_expanded_books */
+const K_EXPANDED = 'aoapc_expanded_books';
+let expandedBooks = [];
+try {
+  const v = JSON.parse(localStorage.getItem(K_EXPANDED) || '[]');
+  if (Array.isArray(v)) expandedBooks = v.filter(function (x) { return typeof x === 'string'; });
+} catch (e) { expandedBooks = []; }
+function saveExpanded() { try { localStorage.setItem(K_EXPANDED, JSON.stringify(expandedBooks)); } catch (e) {} }
+/* 当前路由对应的书籍 */
+function currentBookId() {
+  if (current && current.kind === 'problem' && current.problem) return current.problem.book;
+  if (current && current.kind === 'chapter') { const c = chapterOf(current.chapterId); if (c) return c.book; }
+  if (current && current.kind === 'book') return current.bookId;
+  return expandedBooks.length ? expandedBooks[0] : BOOKS[0].id;
+}
+let suppressAutoExpand = false;
+function renderSidebar() {
+  /* 自动保证当前书籍展开（手风琴）；用户主动折叠时跳过 */
+  if (!suppressAutoExpand) {
+    const ab = currentBookId();
+    if (expandedBooks.indexOf(ab) < 0) { expandedBooks = [ab]; saveExpanded(); }
+  }
+  suppressAutoExpand = false;
+  $('#sideBooks').innerHTML = BOOKS.map(function (b) {
+    const list = problemsOfBook(b.id);
+    const done = list.filter(function (p) { return isSolved(p.id); }).length;
+    const expanded = expandedBooks.indexOf(b.id) >= 0;
+    const chs = CHAPTERS.filter(function (c) { return c.book === b.id; });
+    return '<div class="side-book-block' + (expanded ? ' open' : '') + '">' +
+      '<div class="side-book-head' + (b.id === currentBookId() ? ' active' : '') + '" data-book="' + b.id + '" title="点击展开/收起章节">' +
+      '<span class="side-book-name">' + esc(b.title) + '</span>' +
+      '<span class="side-book-count">' + done + '/' + list.length + '</span>' +
+      '<span class="side-book-arrow">▶</span>' +
+      '</div>' +
+      '<div class="side-book-chapters' + (expanded ? ' open' : '') + '">' +
+      (chs.map(function (c) {
+        const cd = c.problems.filter(function (p) { return isSolved(p.id); }).length;
+        let active = false;
+        if (current && current.kind === 'chapter' && current.chapterId === c.id) active = true;
+        if (current && current.kind === 'problem' && current.problem && current.problem.chapterId === c.id) active = true;
+        return '<a class="side-ch' + (active ? ' active' : '') + '" data-nav="#/chapter/' + c.id + '"><span>第' + c.num + '章 ' + esc(c.title) + '</span><em>' + cd + '/' + c.problems.length + '</em></a>';
+      }).join('') || '<div class="side-empty">暂无题目</div>') +
+      '</div></div>';
   }).join('');
-  $('#sideBookTitle').textContent = b.short + ' · 章节目录';
-  $('#sideChapters').innerHTML = chs.map(function (c) {
-    const done = c.problems.filter(function (p) { return isSolved(p.id); }).length;
-    let active = false;
-    if (current && current.kind === 'chapter' && current.chapterId === c.id) active = true;
-    if (current && current.kind === 'problem' && current.problem && current.problem.chapterId === c.id) active = true;
-    return '<a class="side-ch' + (active ? ' active' : '') + '" data-nav="#/chapter/' + c.id + '"><span>第' + c.num + '章 ' + esc(c.title) + '</span><em>' + done + '/' + c.problems.length + '</em></a>';
-  }).join('') || '<div class="side-foot">暂无题目</div>';
+}
+/* 点击书籍标题：手风琴展开/折叠 + 切换到该书章节目录视图 */
+function toggleBook(id) {
+  const wasExpanded = expandedBooks.indexOf(id) >= 0;
+  expandedBooks = wasExpanded ? [] : [id];
+  saveExpanded();
+  suppressAutoExpand = wasExpanded; /* 折叠时阻止路由后的自动展开 */
+  renderSidebar();
+  go('#/book/' + id);
 }
 
 /* ==================== 首页：书籍导航 ==================== */

@@ -498,6 +498,11 @@ function bindGlobal() {
   });
   $('#view').addEventListener('click', onNavClick);
   $('#problemPanel').addEventListener('click', onNavClick);
+  $('#sidebar').addEventListener('click', function (e) {
+    const head = e.target.closest('.side-book-head');
+    if (head) { e.preventDefault(); toggleBook(head.getAttribute('data-book')); return; }
+    onNavClick(e);
+  });
   document.getElementById('resetBtn').addEventListener('click', function () {
     if (!editor) return;
     editor.setValue(FRAMEWORK);
