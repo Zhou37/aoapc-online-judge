@@ -18,6 +18,8 @@ function viewProblem(mm) {
   renderSidebar(p.book);
   ensureEditor(p);
   updateHashState();
+  updateNavButtons(p);
+  recordRecent(p.id);
   updateStatusBar();
 }
 
@@ -33,15 +35,15 @@ function problemDescHtml(p) {
   }).join('');
   const samples = p.samples.map(function (s, i) {
     return '<div class="sample">' +
-      '<div class="sample-head"><span>样例输入 ' + (i + 1) + '</span><button class="copy-btn" data-copy="si' + i + '">复制</button></div>' +
-      '<pre class="code-block" id="si' + i + '">' + esc(s.input === '' ? '(无输入)' : s.input) + '</pre>' +
-      '<div class="sample-head"><span>样例输出 ' + (i + 1) + '</span><button class="copy-btn" data-copy="so' + i + '">复制</button></div>' +
-      '<pre class="code-block" id="so' + i + '">' + esc(s.output) + '</pre>' +
+      '<div class="sample-col"><div class="sample-head"><span>样例输入 ' + (i + 1) + '</span><button class="copy-btn" data-copy="si' + i + '">复制</button></div>' +
+      '<pre class="code-block" id="si' + i + '">' + esc(s.input === '' ? '(无输入)' : s.input) + '</pre></div>' +
+      '<div class="sample-col"><div class="sample-head"><span>样例输出 ' + (i + 1) + '</span><button class="copy-btn" data-copy="so' + i + '">复制</button></div>' +
+      '<pre class="code-block" id="so' + i + '">' + esc(s.output) + '</pre></div>' +
       '</div>';
   }).join('');
   return '<div class="desc-card glass">' +
-    '<div class="crumb"><a data-nav="#/">首页</a> <span>›</span> <a data-nav="#/book/' + p.book + '">' + esc(b.title) + '</a> <span>›</span> <a data-nav="#/chapter/' + p.chapterId + '">第' + ch.num + '章 ' + esc(ch.title) + '</a> <span>›</span> <span>' + esc(p.code) + '</span></div>' +
-    '<div class="p-title-row"><span class="p-title">' + esc(p.title) + '</span><span class="badge ' + (p.type === '例题' ? 'ex' : 'hw') + '">' + esc(p.type) + '</span><span class="badge ' + (solved ? 'solved' : 'unsolved') + '">' + (solved ? '✅ 已解决' : '⚪ 未开始') + '</span></div>' +
+    '<div class="crumb"><a data-nav="#/">首页</a> <span>›</span> <a data-nav="#/book/' + p.book + '">' + esc(b.short) + '</a> <span>›</span> <a data-nav="#/chapter/' + p.chapterId + '">第' + ch.num + '章</a> <span>›</span> <span class="crumb-cur">' + esc(p.code) + '</span></div>' +
+    '<div class="p-title-row"><span class="p-title">' + esc(p.title) + '</span>' + starsHtml(p.difficulty) + '<span class="badge ' + (p.type === '例题' ? 'ex' : 'hw') + '">' + esc(p.type) + '</span><span class="badge ' + (solved ? 'solved' : 'unsolved') + '">' + (solved ? '✅ 已解决' : '⚪ 未开始') + '</span></div>' +
     '<div class="sec"><h3>📖 题目描述</h3>' + paras.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' +
     '<div class="sec"><h3>⌨️ 输入格式</h3><p>' + esc(p.input) + '</p></div>' +
     '<div class="sec"><h3>🖥️ 输出格式</h3><p>' + esc(p.output) + '</p></div>' +

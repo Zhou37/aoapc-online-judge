@@ -214,6 +214,115 @@ function updateJudgeToggleIcon() {
   b.title = layout.judgeCollapsed ? '展开评测区' : '折叠评测区';
 }
 
+
+/* ==================== 上一题 / 下一题导航 ==================== */
+function updateNavButtons(p) {
+  const prev = $('#prevBtn'), next = $('#nextBtn'), title = $('#etNavTitle');
+  if (!prev || !next) return;
+  if (!current || current.kind !== 'problem' || !p) {
+    prev.disabled = true; next.disabled = true;
+    if (title) title.textContent = '—';
+    return;
+  }
+  const ch = chapterOf(p.chapterId);
+  const idx = ch.problems.findIndex(function (x) { return x.id === p.id; });
+  prev.disabled = idx <= 0;                                  /* 本章第一题置灰 */
+  next.disabled = idx >= ch.problems.length - 1;             /* 本章最后一题置灰 */
+  if (title) title.textContent = p.code + ' · ' + p.title;
+}
+function navProblem(delta) {
+  if (!current || current.kind !== 'problem' || !editor) return;
+  const p = current.problem;
+  const ch = chapterOf(p.chapterId);
+  const idx = ch.problems.findIndex(function (x) { return x.id === p.id; });
+  const next = ch.problems[idx + delta];
+  if (!next) { toast(delta < 0 ? '已是本章第一题' : '已是本章最后一题'); return; }
+  setCode(p.id, editor.getValue());                          /* 切换前自动保存当前代码 */
+  const ld = $('#editorLoading');
+  if (ld) ld.classList.remove('hidden');                     /* 加载指示 */
+  go('#/problem/' + next.id);
+  setTimeout(function () { if (ld) ld.classList.add('hidden'); }, 450);
+}
+function bindKeyboardNav() {
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (!current || current.kind !== 'problem') return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (t && t.closest && t.closest('.CodeMirror')) return;  /* 编辑态不触发 */
+    e.preventDefault();
+    navProblem(e.key === 'ArrowLeft' ? -1 : 1);
+  });
+}
+
+/* ==================== 动态背景：粒子星空 + 鼠标光晕 ==================== */
+function initParticles() {
+  const canvas = $('#particleCanvas');
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = ['74, 125, 181', '74, 192, 181', '122, 93, 181'];
+  let w = 0, h = 0, particles = [], raf = 0;
+  function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  function init() {
+    particles = [];
+    for (let i = 0; i < 90; i++) {
+      particles.push({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+        r: 2 + Math.random() * 4,
+        o: 0.2 + Math.random() * 0.4,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)]
+      });
+    }
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + p.c + ',' + p.o + ')';
+      ctx.fill();
+    }
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 22500) {
+          ctx.strokeStyle = 'rgba(74, 125, 181,' + (0.16 * (1 - Math.sqrt(d2) / 150)).toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  resize();
+  init();
+  if (reduce) { frame(); cancelAnimationFrame(raf); return; }
+  raf = requestAnimationFrame(frame);
+  window.addEventListener('resize', function () { resize(); init(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!raf) raf = requestAnimationFrame(frame);
+  });
+}
+function initMouseGlow() {
+  const glow = $('#mouseGlow');
+  if (!glow) return;
+  document.addEventListener('mousemove', function (e) {
+    glow.style.opacity = '1';
+    glow.style.transform = 'translate3d(' + (e.clientX - 200) + 'px,' + (e.clientY - 200) + 'px,0)';
+  });
+}
+
 /* ==================== 运行（手动输入模式） ==================== */
 function toggleRunPanel(open) {
   const panel = $('#runPanel');
@@ -374,7 +483,7 @@ async function submitJudge() {
     setTcState(card, ok ? 'pass' : 'fail', elapsed, detail);
     if (bar) bar.style.width = '100%';
     $('#judgeProgress').style.width = Math.round(((i + 1) / tcs.length) * 100) + '%';
-    await sleep(120);
+    await sleep(300);
   }
   const all = tcs.length > 0 && passed === tcs.length;
   if (all) {
@@ -511,6 +620,18 @@ function bindGlobal() {
     updateStatusBar();
   });
   document.getElementById('markBtn').addEventListener('click', markAsCorrect);
+  document.getElementById('prevBtn').addEventListener('click', function () { navProblem(-1); });
+  document.getElementById('nextBtn').addEventListener('click', function () { navProblem(1); });
+  document.getElementById('resetCodeBtn').addEventListener('click', function () {
+    if (!editor || !current || current.kind !== 'problem') return;
+    if (window.confirm('确定恢复为本题的初始代码框架吗？当前代码将被覆盖。')) {
+      editor.setValue(FRAMEWORK);
+      editor.focus();
+      toast('已恢复为初始代码框架');
+      updateStatusBar();
+    }
+  });
+  $('#topbar').addEventListener('click', onNavClick);
   document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); if (layout.judgeCollapsed) toggleJudge(false); });
   document.getElementById('runCollapse').addEventListener('click', function () { toggleRunPanel(false); });
   document.getElementById('runExec').addEventListener('click', runExec);
@@ -543,6 +664,9 @@ function init() {
   applyTheme();
   applyLayout();
   bindGlobal();
+  bindKeyboardNav();
+  initParticles();
+  initMouseGlow();
   const foot = $('#sideFoot');
   if (foot) foot.innerHTML = 'AOAPC OJ · 原型版（' + problems.length + ' 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化';
   if (!location.hash) { history.replaceState(null, '', '#/'); }

@@ -22,8 +22,8 @@ function toast(msg) {
 /* ==================== 书籍 / 章节 / 题目 索引 ==================== */
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
-  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#4a7db5', color2: '#5a8dc5', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~8 章共 60 道例题与习题。' },
-  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#2d7d46', color2: '#3aa05c', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
+  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6a1b9a', color2: '#6a1b9a', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~8 章共 60 道例题与习题。' },
+  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#1565c0', color2: '#1565c0', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }
 
@@ -38,8 +38,42 @@ function buildChapters() {
   arr.forEach(function (c) { c.problems.sort(function (a, b) { return a.seq - b.seq; }); });
   return arr;
 }
-/* 兼容旧数据：未带 correctHash 字段的题目补空字符串占位 */
-problems.forEach(function (p) { if (!('correctHash' in p)) p.correctHash = ''; });
+/* 兼容旧数据：correctHash 占位 + 难度星级（例题=1/2，习题=2/3） */
+problems.forEach(function (p) {
+  if (!('correctHash' in p)) p.correctHash = '';
+  if (!p.difficulty) {
+    if (p.book === 'tiac') p.difficulty = p.type === '例题' ? 2 : 3;
+    else p.difficulty = p.type === '例题' ? 1 : 2;
+  }
+});
+/* 最近访问（最多 3 道，用于首页“继续刷题”） */
+function recordRecent(id) {
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('aoapc_recent') || '[]'); } catch (e) { recent = []; }
+  recent = [id].concat(recent.filter(function (x) { return x !== id; })).slice(0, 3);
+  try { localStorage.setItem('aoapc_recent', JSON.stringify(recent)); } catch (e) {}
+}
+function recentProblems() {
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('aoapc_recent') || '[]'); } catch (e) { recent = []; }
+  return recent.map(problemOf).filter(Boolean);
+}
+/* 难度星级 HTML */
+function starsHtml(d) {
+  d = d || 1;
+  let s = '';
+  for (let i = 1; i <= 3; i++) s += '<span class="star' + (i <= d ? ' on lv' + d : '') + '">★</span>';
+  return '<span class="stars" title="难度 ' + d + ' / 3">' + s + '</span>';
+}
+/* 进度环（SVG） */
+function progressRingHtml(done, total, size, stroke) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - (total ? done / total : 0));
+  return '<span class="ring-wrap" style="width:' + size + 'px;height:' + size + 'px">' +
+    '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(45,125,70,0.18)" stroke-width="' + stroke + '"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#2d7d46" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+    '</svg><span class="ring-text" style="font-size:' + (size / 4) + 'px">' + done + '/' + total + '</span></span>';
+}
 const CHAPTERS = buildChapters();
 function chapterOf(id) { return CHAPTERS.find(function (c) { return c.id === id; }); }
 function problemOf(id) { return problems.find(function (p) { return p.id === id; }); }
@@ -74,7 +108,8 @@ const routes = [
   { re: /^#\/$/, fn: viewHome },
   { re: /^#\/book\/([^\/]+)\/?$/, fn: viewBook },
   { re: /^#\/chapter\/([^\/]+)\/?$/, fn: viewChapter },
-  { re: /^#\/problem\/([^\/]+)\/?$/, fn: viewProblem }
+  { re: /^#\/problem\/([^\/]+)\/?$/, fn: viewProblem },
+  { re: /^#\/stats\/?$/, fn: viewStats }
 ];
 let current = { kind: 'home' };
 function router() {
@@ -88,7 +123,7 @@ function router() {
 }
 /* 视图切换淡入 */
 function animateIn() {
-  const els = [$('#view'), $('#pdescPanel')];
+  const els = [$('#view'), $('#pdescPanel'), $('#peditPanel')];
   for (let i = 0; i < els.length; i++) {
     const el = els[i];
     if (!el || el.classList.contains('hidden')) continue;
@@ -178,6 +213,15 @@ function viewHome() {
     '    <div class="stats-line">累计已解决 <b>' + done + '</b> / ' + total + ' 题</div>' +
     '  </div>' +
     '  <div class="book-grid">' + BOOKS.map(bookCardHtml).join('') + '</div>' +
+    '  <div class="recent-section">' +
+    '    <div class="sec-head" style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><h3 style="font-size:16px;color:var(--text)">⏩ 继续刷题</h3><span style="font-size:13px;color:var(--text-3)">最近访问的题目</span></div>' +
+    '    <div class="recent-grid">' + (recentProblems().length ? recentProblems().map(function (p) {
+      return '<a class="recent-card glass" data-nav="#/problem/' + p.id + '">' +
+        '<span class="recent-st">' + (isSolved(p.id) ? '✅' : '⚪') + '</span>' +
+        '<span class="recent-info"><span class="recent-code">' + esc(p.code) + '</span><br><span class="recent-title">' + esc(p.title) + '</span></span>' +
+        '</a>';
+    }).join('') : '<div class="recent-card glass"><span class="recent-empty">还没有浏览记录，去题库逛逛吧～</span></div>') + '</div>' +
+    '  </div>' +
     '</div>';
   renderSidebar('aoapc2');
 }
@@ -185,18 +229,62 @@ function viewHome() {
 function bookCardHtml(b) {
   const list = problemsOfBook(b.id);
   const done = list.filter(function (p) { return isSolved(p.id); }).length;
-  const pct = list.length ? Math.round(done / list.length * 100) : 0;
   return '<div class="book-card glass" data-nav="#/book/' + b.id + '">' +
-    '<div class="book-cover" style="background:linear-gradient(135deg,' + b.color + ',' + b.color2 + ')">' +
+    '<div class="book-cover" style="background:linear-gradient(160deg,' + b.color + ',' + b.color2 + ')">' +
     '  <div class="book-cover-title">' + esc(b.title) + '</div>' +
     '  <div class="book-cover-author">' + esc(b.author) + '</div>' +
     '</div>' +
     '<div class="book-meta">' +
     '  <div class="book-name">' + esc(b.title) + '</div>' +
     '  <div class="book-blurb">' + esc(b.blurb) + '</div>' +
-    '  <div class="book-progress"><span><b>' + done + '</b> / ' + list.length + ' 已解决</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+    '  <div class="book-progress">' + progressRingHtml(done, list.length, 58, 5) +
+    '    <span class="bp-label">已解决 <b style="color:var(--success)">' + done + '</b> / ' + list.length + ' 题</span></div>' +
     '  <button class="btn primary sm">进入题库 →</button>' +
     '</div></div>';
+}
+
+
+/* ==================== 统计仪表盘 ==================== */
+function viewStats() {
+  current = { kind: 'stats' };
+  hideProblemPanel();
+  const total = problems.length;
+  const done = solvedCount();
+  const rate = total ? (done / total * 100) : 0;
+  /* 各章节进度 */
+  const chRows = CHAPTERS.slice().sort(function (a, b) { return (a.book === b.book ? a.num - b.num : (a.book < b.book ? -1 : 1)); }).map(function (c) {
+    const cd = c.problems.filter(function (p) { return isSolved(p.id); }).length;
+    const pct = c.problems.length ? Math.round(cd / c.problems.length * 100) : 0;
+    return '<div class="stats-ch-row" data-nav="#/chapter/' + c.id + '">' +
+      '<span class="stats-ch-name">' + esc(bookOf(c.book).short) + ' · 第' + c.num + '章 ' + esc(c.title) + '</span>' +
+      '<span class="stats-ch-bar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="stats-ch-num">' + cd + '/' + c.problems.length + '</span></div>';
+  }).join('');
+  /* 各书籍进度环 */
+  const bookCards = BOOKS.map(function (b) {
+    const list = problemsOfBook(b.id);
+    const bd = list.filter(function (p) { return isSolved(p.id); }).length;
+    return '<div class="stat-card glass">' +
+      '<div class="stat-label">' + esc(b.title) + '</div>' +
+      '<div style="display:flex;align-items:center;gap:14px">' + progressRingHtml(bd, list.length, 72, 6) +
+      '<div><div class="stat-note">共 ' + list.length + ' 题</div><div class="stat-note">已解决 ' + bd + ' 题</div></div></div>' +
+      '</div>';
+  }).join('');
+  $('#view').innerHTML =
+    '<div class="page">' +
+    '  <div class="page-head glass">' +
+    '    <div class="page-title">📊 统计仪表盘</div>' +
+    '    <div class="page-sub">刷题进度一目了然</div>' +
+    '  </div>' +
+    '  <div class="stats-grid">' +
+    '    <div class="stat-card glass"><div class="stat-label">总解题数</div><div class="stat-big">' + done + '<em> / ' + total + ' 题</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">通过率</div><div class="stat-big">' + rate.toFixed(2) + '<em>%</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">已攻克章节</div><div class="stat-big">' + CHAPTERS.filter(function (c) { return c.problems.every(function (p) { return isSolved(p.id); }); }).length + '<em> / ' + CHAPTERS.length + ' 章</em></div></div>' +
+    '  </div>' +
+    '  <div class="glass stats-chapters"><div style="font-size:16px;font-weight:700;margin-bottom:6px">📖 各章节进度 <span style="font-size:13px;color:var(--text-3);font-weight:400">（点击跳转到章节）</span></div>' + chRows + '</div>' +
+    '  <div class="stats-books">' + bookCards + '</div>' +
+    '</div>';
+  renderSidebar();
 }
 
 /* ==================== 书籍页：章节卡片 ==================== */
@@ -293,7 +381,7 @@ function applyFilters(ch) {
         return '<a class="p-row" data-nav="#/problem/' + p.id + '">' +
           '<span class="p-status">' + (st ? '✅' : '⚪') + '</span>' +
           '<span class="p-code ' + (p.type === '例题' ? 'ex' : 'hw') + '">' + esc(p.code) + '</span>' +
-          '<span class="p-name">' + esc(p.title) + '</span>' +
+          '<span class="p-name"><span>' + esc(p.title) + '</span>' + starsHtml(p.difficulty) + '</span>' +
           '<span class="p-tags">' + p.tags.map(function (t) { return '<i class="tag">' + esc(t) + '</i>'; }).join('') + '</span>' +
           '</a>';
       }).join('')

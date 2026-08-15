@@ -68,9 +68,13 @@
 /* ==================== 动态极光背景 ==================== */
 #aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
 .blob { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
-.b1 { width: 46vw; height: 46vw; left: -10vw; top: -8vh; background: radial-gradient(circle, var(--aurora-accent), transparent 70%); opacity: .45; animation: drift1 26s ease-in-out infinite alternate; }
-.b2 { width: 40vw; height: 40vw; right: -8vw; top: 14vh; background: radial-gradient(circle, var(--aurora-green), transparent 70%); opacity: .5; animation: drift2 32s ease-in-out infinite alternate; }
-.b3 { width: 36vw; height: 36vw; left: 34vw; bottom: -12vw; background: radial-gradient(circle, var(--aurora-green), transparent 72%); opacity: .38; animation: drift3 38s ease-in-out infinite alternate; }
+.b1 { width: 46vw; height: 46vw; left: -10vw; top: -8vh; background: radial-gradient(circle, rgba(74, 125, 181, 0.55), transparent 70%); opacity: .5; animation: drift1 26s ease-in-out infinite alternate; }
+.b2 { width: 40vw; height: 40vw; right: -8vw; top: 14vh; background: radial-gradient(circle, rgba(74, 192, 181, 0.5), transparent 70%); opacity: .5; animation: drift2 32s ease-in-out infinite alternate; }
+.b3 { width: 36vw; height: 36vw; left: 34vw; bottom: -12vw; background: radial-gradient(circle, rgba(122, 93, 181, 0.5), transparent 72%); opacity: .45; animation: drift3 38s ease-in-out infinite alternate; }
+.aurora-sheen { position: absolute; inset: -40%; background: radial-gradient(ellipse at 30% 30%, rgba(74, 125, 181, 0.16), transparent 45%), radial-gradient(ellipse at 70% 60%, rgba(74, 192, 181, 0.12), transparent 45%), radial-gradient(ellipse at 50% 80%, rgba(122, 93, 181, 0.14), transparent 45%); background-size: 160% 160%; animation: aurora 15s ease-in-out infinite alternate; }
+@keyframes aurora { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-3%, 2%) scale(1.05); } 100% { transform: translate(3%, -2%) scale(1.08); } }
+#particleCanvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#mouseGlow { position: fixed; left: 0; top: 0; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(74, 125, 181, 0.15), transparent 62%); z-index: -1; pointer-events: none; opacity: 0; will-change: transform; }
 @keyframes drift1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(12vw, 10vh) scale(1.15); } }
 @keyframes drift2 { from { transform: translate(0, 0) scale(1); } to { transform: translate(-10vw, 14vh) scale(1.1); } }
 @keyframes drift3 { from { transform: translate(0, 0) scale(1); } to { transform: translate(10vw, -8vh) scale(1.12); } }
@@ -95,6 +99,16 @@ body.resizing #judgePanel { transition: none; }
   opacity: 0; transition: opacity .15s;
 }
 #resizeTip.show { opacity: 1; }
+
+/* 编辑器工具栏：导航行 + 操作行 */
+#editorToolbar { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; }
+.et-nav { display: flex; align-items: center; gap: 10px; }
+.et-nav-title { flex: 1; text-align: center; font-size: 14px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.et-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+/* 切换加载指示 */
+.editor-loading { position: absolute; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(10, 22, 40, 0.55); backdrop-filter: blur(3px); color: var(--text-2); font-size: 13px; border-radius: 12px; }
+.spinner { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(74, 125, 181, 0.25); border-top-color: #4a7db5; animation: spin 0.8s linear infinite; }
+#peditPanel { position: relative; }
 /* 评测区：固定高度可拖拽 + 可折叠 */
 #judgePanel { flex: 0 0 auto; height: var(--judge-h, 200px); display: flex; flex-direction: column; gap: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); padding: 10px 13px; transition: height .2s ease; }
 #judgePanel.collapsed { height: 38px; overflow: hidden; }
@@ -124,8 +138,8 @@ body.resizing #judgePanel { transition: none; }
 html, body { height: 100%; }
 body {
   margin: 0;
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  font-size: 14px;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 15px;
   color: var(--text);
   background: var(--bg);
   display: grid;
@@ -303,18 +317,18 @@ a { color: inherit; }
 #main { grid-area: main; position: relative; overflow: hidden; }
 #view, #problemPanel { height: 100%; }
 .page { height: 100%; overflow: auto; padding: 22px 26px; }
-.page-head { padding: 20px 26px; margin-bottom: 18px; }
-.page-title { font-size: 23px; font-weight: 800; }
-.page-sub { margin-top: 6px; color: var(--text-2); line-height: 1.6; }
+.page-head { padding: 24px; margin-bottom: 18px; }
+.page-title { font-size: 24px; font-weight: 800; }
+.page-sub { margin-top: 6px; color: var(--text-2); line-height: 1.6; font-size: 18px; font-weight: 500; }
 .stats-line { margin-top: 10px; font-size: 13px; color: var(--text-2); }
 .stats-line b { color: var(--success); font-size: 15px; }
 /* 书籍卡片 */
 .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
-.book-card { display: flex; gap: 18px; padding: 18px; cursor: pointer; transition: transform .18s, box-shadow .25s; }
-.book-card:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(15, 23, 42, 0.15); }
+.book-card { display: flex; gap: 20px; padding: 24px; cursor: pointer; transition: transform .3s ease, box-shadow .3s ease; }
+.book-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(10, 22, 40, 0.45); }
 .book-cover {
-  width: 112px; height: 150px;
-  border-radius: 12px;
+  width: 120px; height: 160px;
+  border-radius: 14px;
   flex: none;
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: 12px;
@@ -328,6 +342,24 @@ a { color: inherit; }
 .book-blurb { color: var(--text-2); font-size: 12.5px; line-height: 1.6; }
 .book-progress { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-2); }
 .book-progress span b { color: var(--primary); }
+
+/* 进度环 */
+.ring-wrap { position: relative; width: 58px; height: 58px; flex: none; }
+.ring-wrap svg { display: block; }
+.ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--text); }
+.book-progress { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-2); }
+.book-progress .bp-label { line-height: 1.5; }
+/* 首页：继续刷题 */
+.recent-section { margin-top: 20px; }
+.recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.recent-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-decoration: none; color: var(--text); transition: transform .25s, box-shadow .25s; }
+.recent-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(10, 22, 40, 0.4); }
+.recent-st { font-size: 15px; }
+.recent-info { min-width: 0; }
+.recent-code { font-size: 12px; color: var(--primary); font-weight: 700; }
+.recent-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-empty { padding: 18px; color: var(--text-3); text-align: center; }
+
 /* 章节卡片 */
 .ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .ch-card { padding: 18px 20px; cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: transform .18s, box-shadow .25s; }
@@ -387,22 +419,30 @@ a { color: inherit; }
 .know-panel label { display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--text-2); }
 .know-panel label:hover { background: rgba(74, 125, 181, 0.07); }
 .know-clear { margin-top: 6px; width: 100%; border: none; background: rgba(192, 57, 43, 0.1); color: var(--danger); padding: 6px; border-radius: 7px; cursor: pointer; font-size: 12px; }
-.p-list { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
+.p-list { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
 .p-row {
   display: flex; align-items: center; gap: 14px;
-  padding: 11px 16px;
+  padding: 14px 18px;
   text-decoration: none; color: var(--text);
   border-radius: 12px;
-  transition: background .15s, transform .12s;
+  border: 1px solid #2a3a6a;
+  background: #1a2a4a;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-.p-row:hover { background: rgba(74, 125, 181, 0.07); transform: translateX(3px); }
+.p-row:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 10px 26px rgba(10, 22, 40, 0.4); }
 .p-status { font-size: 16px; width: 24px; text-align: center; flex: none; }
-.p-code { font-weight: 700; font-size: 12.5px; padding: 3px 9px; border-radius: 7px; white-space: nowrap; flex: none; }
+.p-code { font-weight: 700; font-size: 12.5px; padding: 4px 12px; border-radius: 12px; white-space: nowrap; flex: none; }
 .p-code.ex { background: #2a4a7a; color: #8ab8e8; }
-.p-code.hw { background: #2a4a7a; color: #8ab8e8; }
-.p-name { flex: 1; font-weight: 600; font-size: 14.5px; min-width: 0; }
+.p-code.hw { background: #1a4a3a; color: #7ac8a8; }
+.p-name { flex: 1; font-weight: 600; font-size: 15px; min-width: 0; display: flex; align-items: center; gap: 8px; }
+/* 难度星级 */
+.stars { display: inline-flex; gap: 1px; font-size: 12px; flex: none; }
+.stars .star { color: rgba(148, 163, 184, 0.35); }
+.stars .star.on.lv1 { color: #7ac8ff; }
+.stars .star.on.lv2 { color: #4a7db5; }
+.stars .star.on.lv3 { color: #8ab8e8; }
 .p-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-.tag { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: rgba(74, 125, 181, 0.1); color: var(--primary); font-style: normal; white-space: nowrap; }
+.tag { font-size: 12px; padding: 3px 12px; border-radius: 16px; background: rgba(42, 74, 122, 0.4); color: #8ab8e8; font-style: normal; white-space: nowrap; }
 .list-empty { text-align: center; padding: 46px; color: var(--text-3); }
 /* 题目详情页 */
 #problemPanel {
@@ -411,9 +451,10 @@ a { color: inherit; }
   padding: 14px 20px;
 }
 #pdescPanel { overflow: auto; padding-right: 8px; }
-.desc-card { padding: 20px 24px; display: flex; flex-direction: column; gap: 15px; }
-.crumb { font-size: 12.5px; color: var(--text-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.crumb a { color: var(--primary); text-decoration: none; }
+.desc-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.crumb { font-size: 13px; color: var(--text-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crumb a { color: #8ab8e8; text-decoration: none; }
+.crumb-cur { color: var(--text-3); }
 .crumb a:hover { text-decoration: underline; }
 .p-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .p-title { font-size: 21px; font-weight: 800; }
@@ -424,7 +465,9 @@ a { color: inherit; }
 .badge.unsolved { background: rgba(74, 125, 181, 0.16); color: var(--warn); }
 .sec h3 { font-size: 13.5px; margin: 0 0 7px; color: var(--primary); }
 .sec p { margin: 0; line-height: 1.8; color: var(--text-2); white-space: pre-wrap; }
-.sample { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 10px; background: rgba(148, 163, 184, 0.07); }
+.sample { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 12px; background: rgba(148, 163, 184, 0.05); }
+.sample-col { min-width: 0; }
+.sample-col + .sample-col { border-left: 1px solid var(--border); }
 .sample-head { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; font-size: 12px; color: var(--text-2); background: var(--card-head); }
 .copy-btn { border: none; background: transparent; color: var(--text-3); cursor: pointer; font-size: 11.5px; font-family: inherit; }
 .copy-btn:hover { color: var(--primary); }
@@ -512,6 +555,13 @@ a { color: inherit; }
   font-family: Consolas, Menlo, monospace; font-size: 11px;
   padding: 5px 7px; resize: vertical;
 }
+
+@keyframes tcPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes glowPass { 0% { box-shadow: 0 0 0 0 rgba(45, 125, 70, 0.6); } 100% { box-shadow: 0 0 26px 8px rgba(45, 125, 70, 0.18); } }
+@keyframes glowFail { 0% { box-shadow: 0 0 0 0 rgba(192, 57, 43, 0.6); } 100% { box-shadow: 0 0 26px 8px rgba(192, 57, 43, 0.18); } }
+.tc-card[data-state="pass"] { animation: tcPop .3s ease, glowPass .55s ease 1; }
+.tc-card[data-state="fail"] { animation: tcPop .3s ease, glowFail .55s ease 1; }
+.tc-card[data-state="running"] { animation: tcPop .3s ease; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pageFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .page-anim { animation: pageFade .28s ease; }
@@ -586,6 +636,23 @@ a { color: inherit; }
   max-width: 80vw;
 }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 统计仪表盘 */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.stat-card { padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; }
+.stat-label { font-size: 13px; color: var(--text-3); }
+.stat-big { font-size: 30px; font-weight: 800; color: var(--text); }
+.stat-big em { font-style: normal; font-size: 16px; color: var(--text-3); }
+.stat-note { font-size: 13px; color: var(--text-2); }
+.stats-chapters { display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; margin-bottom: 18px; }
+.stats-ch-row { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 10px; border-radius: 10px; transition: background .2s; }
+.stats-ch-row:hover { background: var(--tint); }
+.stats-ch-name { width: 180px; flex: none; font-size: 13.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-ch-bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+.stats-ch-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2d7d46, #3aa05c); transition: width .6s ease; }
+.stats-ch-num { width: 64px; text-align: right; font-size: 12.5px; color: var(--text-3); flex: none; }
+.stats-books { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
 /* 响应式 */
 @media (max-width: 1240px) {
   #problemPanel { grid-template-rows: auto minmax(420px, 1fr); overflow: auto; }
@@ -601,7 +668,9 @@ a { color: inherit; }
 </style>
 </head>
 <body>
-<div id="aurora" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<div id="aurora" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="aurora-sheen"></i></div>
+<canvas id="particleCanvas" aria-hidden="true"></canvas>
+<div id="mouseGlow" aria-hidden="true"></div>
 <header id="topbar">
   <a class="logo" data-nav="#/"><span class="logo-badge">◈</span><span>AOAPC OJ</span></a>
   <div class="search-wrap">
@@ -609,6 +678,7 @@ a { color: inherit; }
     <div id="searchDropdown"></div>
   </div>
   <div class="top-actions">
+    <button class="icon-btn" data-nav="#/stats" title="统计仪表盘" aria-label="统计">📊</button>
     <button class="icon-btn" id="themeToggle" title="切换明暗主题" aria-label="切换主题">🌙</button>
     <a class="icon-btn gh" href="#" title="GitHub（占位）" aria-label="GitHub">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -628,13 +698,22 @@ a { color: inherit; }
     <div id="pdescPanel"></div>
     <div id="vDivider" title="拖拽调整描述区/编辑区占比（20%~80%）"></div>
     <div id="peditPanel">
+      <div id="editorLoading" class="editor-loading hidden"><div class="spinner"></div><span>切换题目中…</span></div>
       <div id="editorToolbar" class="glass">
-        <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span><span class="hash-state" id="hashState">🔖 参考实现：未设定</span></div>
-        <div class="et-right">
-          <button class="btn ghost sm" id="resetBtn" title="恢复初始代码框架">↺ 重置</button>
-          <button class="btn ghost sm" id="markBtn" title="将当前代码设定为本题参考实现（用于哈希判定）">🔖 标记为正确</button>
-          <button class="btn ghost sm" id="runBtn" title="手动输入数据，模拟运行并查看输出">▶ 运行</button>
-          <button class="btn primary sm" id="submitBtn" title="自动跑该题 5 个测试点并判定">📤 提交</button>
+        <div class="et-nav">
+          <button class="btn ghost xs" id="prevBtn" title="上一题（←）">◀ 上一题</button>
+          <span class="et-nav-title" id="etNavTitle">—</span>
+          <button class="btn ghost xs" id="nextBtn" title="下一题（→）">下一题 ▶</button>
+        </div>
+        <div class="et-bar">
+          <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span><span class="hash-state" id="hashState">🔖 参考实现：未设定</span></div>
+          <div class="et-right">
+            <button class="btn ghost sm" id="resetBtn" title="恢复初始代码框架">↺ 重置</button>
+            <button class="btn ghost sm" id="resetCodeBtn" title="确认后恢复为本题初始代码">♻ 重置代码</button>
+            <button class="btn ghost sm" id="markBtn" title="将当前代码设定为本题参考实现（用于哈希判定）">🔖 标记为正确</button>
+            <button class="btn ghost sm" id="runBtn" title="手动输入数据，模拟运行并查看输出">▶ 运行</button>
+            <button class="btn primary sm" id="submitBtn" title="自动跑该题 5 个测试点并判定">📤 提交</button>
+          </div>
         </div>
       </div>
       <div id="editorWrap"><textarea id="codeEditor" spellcheck="false" autocomplete="off"></textarea></div>
@@ -818,8 +897,8 @@ function toast(msg) {
 /* ==================== 书籍 / 章节 / 题目 索引 ==================== */
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
-  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#4a7db5', color2: '#5a8dc5', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~8 章共 60 道例题与习题。' },
-  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#2d7d46', color2: '#3aa05c', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
+  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6a1b9a', color2: '#6a1b9a', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~8 章共 60 道例题与习题。' },
+  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#1565c0', color2: '#1565c0', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }
 
@@ -834,8 +913,42 @@ function buildChapters() {
   arr.forEach(function (c) { c.problems.sort(function (a, b) { return a.seq - b.seq; }); });
   return arr;
 }
-/* 兼容旧数据：未带 correctHash 字段的题目补空字符串占位 */
-problems.forEach(function (p) { if (!('correctHash' in p)) p.correctHash = ''; });
+/* 兼容旧数据：correctHash 占位 + 难度星级（例题=1/2，习题=2/3） */
+problems.forEach(function (p) {
+  if (!('correctHash' in p)) p.correctHash = '';
+  if (!p.difficulty) {
+    if (p.book === 'tiac') p.difficulty = p.type === '例题' ? 2 : 3;
+    else p.difficulty = p.type === '例题' ? 1 : 2;
+  }
+});
+/* 最近访问（最多 3 道，用于首页“继续刷题”） */
+function recordRecent(id) {
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('aoapc_recent') || '[]'); } catch (e) { recent = []; }
+  recent = [id].concat(recent.filter(function (x) { return x !== id; })).slice(0, 3);
+  try { localStorage.setItem('aoapc_recent', JSON.stringify(recent)); } catch (e) {}
+}
+function recentProblems() {
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('aoapc_recent') || '[]'); } catch (e) { recent = []; }
+  return recent.map(problemOf).filter(Boolean);
+}
+/* 难度星级 HTML */
+function starsHtml(d) {
+  d = d || 1;
+  let s = '';
+  for (let i = 1; i <= 3; i++) s += '<span class="star' + (i <= d ? ' on lv' + d : '') + '">★</span>';
+  return '<span class="stars" title="难度 ' + d + ' / 3">' + s + '</span>';
+}
+/* 进度环（SVG） */
+function progressRingHtml(done, total, size, stroke) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - (total ? done / total : 0));
+  return '<span class="ring-wrap" style="width:' + size + 'px;height:' + size + 'px">' +
+    '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(45,125,70,0.18)" stroke-width="' + stroke + '"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#2d7d46" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+    '</svg><span class="ring-text" style="font-size:' + (size / 4) + 'px">' + done + '/' + total + '</span></span>';
+}
 const CHAPTERS = buildChapters();
 function chapterOf(id) { return CHAPTERS.find(function (c) { return c.id === id; }); }
 function problemOf(id) { return problems.find(function (p) { return p.id === id; }); }
@@ -870,7 +983,8 @@ const routes = [
   { re: /^#\/$/, fn: viewHome },
   { re: /^#\/book\/([^\/]+)\/?$/, fn: viewBook },
   { re: /^#\/chapter\/([^\/]+)\/?$/, fn: viewChapter },
-  { re: /^#\/problem\/([^\/]+)\/?$/, fn: viewProblem }
+  { re: /^#\/problem\/([^\/]+)\/?$/, fn: viewProblem },
+  { re: /^#\/stats\/?$/, fn: viewStats }
 ];
 let current = { kind: 'home' };
 function router() {
@@ -884,7 +998,7 @@ function router() {
 }
 /* 视图切换淡入 */
 function animateIn() {
-  const els = [$('#view'), $('#pdescPanel')];
+  const els = [$('#view'), $('#pdescPanel'), $('#peditPanel')];
   for (let i = 0; i < els.length; i++) {
     const el = els[i];
     if (!el || el.classList.contains('hidden')) continue;
@@ -974,6 +1088,15 @@ function viewHome() {
     '    <div class="stats-line">累计已解决 <b>' + done + '</b> / ' + total + ' 题</div>' +
     '  </div>' +
     '  <div class="book-grid">' + BOOKS.map(bookCardHtml).join('') + '</div>' +
+    '  <div class="recent-section">' +
+    '    <div class="sec-head" style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><h3 style="font-size:16px;color:var(--text)">⏩ 继续刷题</h3><span style="font-size:13px;color:var(--text-3)">最近访问的题目</span></div>' +
+    '    <div class="recent-grid">' + (recentProblems().length ? recentProblems().map(function (p) {
+      return '<a class="recent-card glass" data-nav="#/problem/' + p.id + '">' +
+        '<span class="recent-st">' + (isSolved(p.id) ? '✅' : '⚪') + '</span>' +
+        '<span class="recent-info"><span class="recent-code">' + esc(p.code) + '</span><br><span class="recent-title">' + esc(p.title) + '</span></span>' +
+        '</a>';
+    }).join('') : '<div class="recent-card glass"><span class="recent-empty">还没有浏览记录，去题库逛逛吧～</span></div>') + '</div>' +
+    '  </div>' +
     '</div>';
   renderSidebar('aoapc2');
 }
@@ -981,18 +1104,62 @@ function viewHome() {
 function bookCardHtml(b) {
   const list = problemsOfBook(b.id);
   const done = list.filter(function (p) { return isSolved(p.id); }).length;
-  const pct = list.length ? Math.round(done / list.length * 100) : 0;
   return '<div class="book-card glass" data-nav="#/book/' + b.id + '">' +
-    '<div class="book-cover" style="background:linear-gradient(135deg,' + b.color + ',' + b.color2 + ')">' +
+    '<div class="book-cover" style="background:linear-gradient(160deg,' + b.color + ',' + b.color2 + ')">' +
     '  <div class="book-cover-title">' + esc(b.title) + '</div>' +
     '  <div class="book-cover-author">' + esc(b.author) + '</div>' +
     '</div>' +
     '<div class="book-meta">' +
     '  <div class="book-name">' + esc(b.title) + '</div>' +
     '  <div class="book-blurb">' + esc(b.blurb) + '</div>' +
-    '  <div class="book-progress"><span><b>' + done + '</b> / ' + list.length + ' 已解决</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+    '  <div class="book-progress">' + progressRingHtml(done, list.length, 58, 5) +
+    '    <span class="bp-label">已解决 <b style="color:var(--success)">' + done + '</b> / ' + list.length + ' 题</span></div>' +
     '  <button class="btn primary sm">进入题库 →</button>' +
     '</div></div>';
+}
+
+
+/* ==================== 统计仪表盘 ==================== */
+function viewStats() {
+  current = { kind: 'stats' };
+  hideProblemPanel();
+  const total = problems.length;
+  const done = solvedCount();
+  const rate = total ? (done / total * 100) : 0;
+  /* 各章节进度 */
+  const chRows = CHAPTERS.slice().sort(function (a, b) { return (a.book === b.book ? a.num - b.num : (a.book < b.book ? -1 : 1)); }).map(function (c) {
+    const cd = c.problems.filter(function (p) { return isSolved(p.id); }).length;
+    const pct = c.problems.length ? Math.round(cd / c.problems.length * 100) : 0;
+    return '<div class="stats-ch-row" data-nav="#/chapter/' + c.id + '">' +
+      '<span class="stats-ch-name">' + esc(bookOf(c.book).short) + ' · 第' + c.num + '章 ' + esc(c.title) + '</span>' +
+      '<span class="stats-ch-bar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="stats-ch-num">' + cd + '/' + c.problems.length + '</span></div>';
+  }).join('');
+  /* 各书籍进度环 */
+  const bookCards = BOOKS.map(function (b) {
+    const list = problemsOfBook(b.id);
+    const bd = list.filter(function (p) { return isSolved(p.id); }).length;
+    return '<div class="stat-card glass">' +
+      '<div class="stat-label">' + esc(b.title) + '</div>' +
+      '<div style="display:flex;align-items:center;gap:14px">' + progressRingHtml(bd, list.length, 72, 6) +
+      '<div><div class="stat-note">共 ' + list.length + ' 题</div><div class="stat-note">已解决 ' + bd + ' 题</div></div></div>' +
+      '</div>';
+  }).join('');
+  $('#view').innerHTML =
+    '<div class="page">' +
+    '  <div class="page-head glass">' +
+    '    <div class="page-title">📊 统计仪表盘</div>' +
+    '    <div class="page-sub">刷题进度一目了然</div>' +
+    '  </div>' +
+    '  <div class="stats-grid">' +
+    '    <div class="stat-card glass"><div class="stat-label">总解题数</div><div class="stat-big">' + done + '<em> / ' + total + ' 题</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">通过率</div><div class="stat-big">' + rate.toFixed(2) + '<em>%</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">已攻克章节</div><div class="stat-big">' + CHAPTERS.filter(function (c) { return c.problems.every(function (p) { return isSolved(p.id); }); }).length + '<em> / ' + CHAPTERS.length + ' 章</em></div></div>' +
+    '  </div>' +
+    '  <div class="glass stats-chapters"><div style="font-size:16px;font-weight:700;margin-bottom:6px">📖 各章节进度 <span style="font-size:13px;color:var(--text-3);font-weight:400">（点击跳转到章节）</span></div>' + chRows + '</div>' +
+    '  <div class="stats-books">' + bookCards + '</div>' +
+    '</div>';
+  renderSidebar();
 }
 
 /* ==================== 书籍页：章节卡片 ==================== */
@@ -1089,7 +1256,7 @@ function applyFilters(ch) {
         return '<a class="p-row" data-nav="#/problem/' + p.id + '">' +
           '<span class="p-status">' + (st ? '✅' : '⚪') + '</span>' +
           '<span class="p-code ' + (p.type === '例题' ? 'ex' : 'hw') + '">' + esc(p.code) + '</span>' +
-          '<span class="p-name">' + esc(p.title) + '</span>' +
+          '<span class="p-name"><span>' + esc(p.title) + '</span>' + starsHtml(p.difficulty) + '</span>' +
           '<span class="p-tags">' + p.tags.map(function (t) { return '<i class="tag">' + esc(t) + '</i>'; }).join('') + '</span>' +
           '</a>';
       }).join('')
@@ -1145,6 +1312,8 @@ function viewProblem(mm) {
   renderSidebar(p.book);
   ensureEditor(p);
   updateHashState();
+  updateNavButtons(p);
+  recordRecent(p.id);
   updateStatusBar();
 }
 
@@ -1160,15 +1329,15 @@ function problemDescHtml(p) {
   }).join('');
   const samples = p.samples.map(function (s, i) {
     return '<div class="sample">' +
-      '<div class="sample-head"><span>样例输入 ' + (i + 1) + '</span><button class="copy-btn" data-copy="si' + i + '">复制</button></div>' +
-      '<pre class="code-block" id="si' + i + '">' + esc(s.input === '' ? '(无输入)' : s.input) + '</pre>' +
-      '<div class="sample-head"><span>样例输出 ' + (i + 1) + '</span><button class="copy-btn" data-copy="so' + i + '">复制</button></div>' +
-      '<pre class="code-block" id="so' + i + '">' + esc(s.output) + '</pre>' +
+      '<div class="sample-col"><div class="sample-head"><span>样例输入 ' + (i + 1) + '</span><button class="copy-btn" data-copy="si' + i + '">复制</button></div>' +
+      '<pre class="code-block" id="si' + i + '">' + esc(s.input === '' ? '(无输入)' : s.input) + '</pre></div>' +
+      '<div class="sample-col"><div class="sample-head"><span>样例输出 ' + (i + 1) + '</span><button class="copy-btn" data-copy="so' + i + '">复制</button></div>' +
+      '<pre class="code-block" id="so' + i + '">' + esc(s.output) + '</pre></div>' +
       '</div>';
   }).join('');
   return '<div class="desc-card glass">' +
-    '<div class="crumb"><a data-nav="#/">首页</a> <span>›</span> <a data-nav="#/book/' + p.book + '">' + esc(b.title) + '</a> <span>›</span> <a data-nav="#/chapter/' + p.chapterId + '">第' + ch.num + '章 ' + esc(ch.title) + '</a> <span>›</span> <span>' + esc(p.code) + '</span></div>' +
-    '<div class="p-title-row"><span class="p-title">' + esc(p.title) + '</span><span class="badge ' + (p.type === '例题' ? 'ex' : 'hw') + '">' + esc(p.type) + '</span><span class="badge ' + (solved ? 'solved' : 'unsolved') + '">' + (solved ? '✅ 已解决' : '⚪ 未开始') + '</span></div>' +
+    '<div class="crumb"><a data-nav="#/">首页</a> <span>›</span> <a data-nav="#/book/' + p.book + '">' + esc(b.short) + '</a> <span>›</span> <a data-nav="#/chapter/' + p.chapterId + '">第' + ch.num + '章</a> <span>›</span> <span class="crumb-cur">' + esc(p.code) + '</span></div>' +
+    '<div class="p-title-row"><span class="p-title">' + esc(p.title) + '</span>' + starsHtml(p.difficulty) + '<span class="badge ' + (p.type === '例题' ? 'ex' : 'hw') + '">' + esc(p.type) + '</span><span class="badge ' + (solved ? 'solved' : 'unsolved') + '">' + (solved ? '✅ 已解决' : '⚪ 未开始') + '</span></div>' +
     '<div class="sec"><h3>📖 题目描述</h3>' + paras.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' +
     '<div class="sec"><h3>⌨️ 输入格式</h3><p>' + esc(p.input) + '</p></div>' +
     '<div class="sec"><h3>🖥️ 输出格式</h3><p>' + esc(p.output) + '</p></div>' +
@@ -1506,6 +1675,115 @@ function updateJudgeToggleIcon() {
   b.title = layout.judgeCollapsed ? '展开评测区' : '折叠评测区';
 }
 
+
+/* ==================== 上一题 / 下一题导航 ==================== */
+function updateNavButtons(p) {
+  const prev = $('#prevBtn'), next = $('#nextBtn'), title = $('#etNavTitle');
+  if (!prev || !next) return;
+  if (!current || current.kind !== 'problem' || !p) {
+    prev.disabled = true; next.disabled = true;
+    if (title) title.textContent = '—';
+    return;
+  }
+  const ch = chapterOf(p.chapterId);
+  const idx = ch.problems.findIndex(function (x) { return x.id === p.id; });
+  prev.disabled = idx <= 0;                                  /* 本章第一题置灰 */
+  next.disabled = idx >= ch.problems.length - 1;             /* 本章最后一题置灰 */
+  if (title) title.textContent = p.code + ' · ' + p.title;
+}
+function navProblem(delta) {
+  if (!current || current.kind !== 'problem' || !editor) return;
+  const p = current.problem;
+  const ch = chapterOf(p.chapterId);
+  const idx = ch.problems.findIndex(function (x) { return x.id === p.id; });
+  const next = ch.problems[idx + delta];
+  if (!next) { toast(delta < 0 ? '已是本章第一题' : '已是本章最后一题'); return; }
+  setCode(p.id, editor.getValue());                          /* 切换前自动保存当前代码 */
+  const ld = $('#editorLoading');
+  if (ld) ld.classList.remove('hidden');                     /* 加载指示 */
+  go('#/problem/' + next.id);
+  setTimeout(function () { if (ld) ld.classList.add('hidden'); }, 450);
+}
+function bindKeyboardNav() {
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (!current || current.kind !== 'problem') return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (t && t.closest && t.closest('.CodeMirror')) return;  /* 编辑态不触发 */
+    e.preventDefault();
+    navProblem(e.key === 'ArrowLeft' ? -1 : 1);
+  });
+}
+
+/* ==================== 动态背景：粒子星空 + 鼠标光晕 ==================== */
+function initParticles() {
+  const canvas = $('#particleCanvas');
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = ['74, 125, 181', '74, 192, 181', '122, 93, 181'];
+  let w = 0, h = 0, particles = [], raf = 0;
+  function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  function init() {
+    particles = [];
+    for (let i = 0; i < 90; i++) {
+      particles.push({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+        r: 2 + Math.random() * 4,
+        o: 0.2 + Math.random() * 0.4,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)]
+      });
+    }
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + p.c + ',' + p.o + ')';
+      ctx.fill();
+    }
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 22500) {
+          ctx.strokeStyle = 'rgba(74, 125, 181,' + (0.16 * (1 - Math.sqrt(d2) / 150)).toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  resize();
+  init();
+  if (reduce) { frame(); cancelAnimationFrame(raf); return; }
+  raf = requestAnimationFrame(frame);
+  window.addEventListener('resize', function () { resize(); init(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!raf) raf = requestAnimationFrame(frame);
+  });
+}
+function initMouseGlow() {
+  const glow = $('#mouseGlow');
+  if (!glow) return;
+  document.addEventListener('mousemove', function (e) {
+    glow.style.opacity = '1';
+    glow.style.transform = 'translate3d(' + (e.clientX - 200) + 'px,' + (e.clientY - 200) + 'px,0)';
+  });
+}
+
 /* ==================== 运行（手动输入模式） ==================== */
 function toggleRunPanel(open) {
   const panel = $('#runPanel');
@@ -1666,7 +1944,7 @@ async function submitJudge() {
     setTcState(card, ok ? 'pass' : 'fail', elapsed, detail);
     if (bar) bar.style.width = '100%';
     $('#judgeProgress').style.width = Math.round(((i + 1) / tcs.length) * 100) + '%';
-    await sleep(120);
+    await sleep(300);
   }
   const all = tcs.length > 0 && passed === tcs.length;
   if (all) {
@@ -1803,6 +2081,18 @@ function bindGlobal() {
     updateStatusBar();
   });
   document.getElementById('markBtn').addEventListener('click', markAsCorrect);
+  document.getElementById('prevBtn').addEventListener('click', function () { navProblem(-1); });
+  document.getElementById('nextBtn').addEventListener('click', function () { navProblem(1); });
+  document.getElementById('resetCodeBtn').addEventListener('click', function () {
+    if (!editor || !current || current.kind !== 'problem') return;
+    if (window.confirm('确定恢复为本题的初始代码框架吗？当前代码将被覆盖。')) {
+      editor.setValue(FRAMEWORK);
+      editor.focus();
+      toast('已恢复为初始代码框架');
+      updateStatusBar();
+    }
+  });
+  $('#topbar').addEventListener('click', onNavClick);
   document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); if (layout.judgeCollapsed) toggleJudge(false); });
   document.getElementById('runCollapse').addEventListener('click', function () { toggleRunPanel(false); });
   document.getElementById('runExec').addEventListener('click', runExec);
@@ -1835,6 +2125,9 @@ function init() {
   applyTheme();
   applyLayout();
   bindGlobal();
+  bindKeyboardNav();
+  initParticles();
+  initMouseGlow();
   const foot = $('#sideFoot');
   if (foot) foot.innerHTML = 'AOAPC OJ · 原型版（' + problems.length + ' 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化';
   if (!location.hash) { history.replaceState(null, '', '#/'); }
