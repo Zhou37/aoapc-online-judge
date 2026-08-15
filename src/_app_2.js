@@ -17,6 +17,7 @@ function viewProblem(mm) {
   renderJudgeArea(p);
   renderSidebar(p.book);
   ensureEditor(p);
+  updateHashState();
   updateStatusBar();
 }
 

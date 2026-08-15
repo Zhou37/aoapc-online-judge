@@ -1,4 +1,43 @@
-/* ==================== 评测（前端模拟） ==================== */
+/* ==================== SHA-256（纯 JS 实现，file:// 下无需 SubtleCrypto） ==================== */
+/*@sha256-start*/
+function utf8Bytes(str) { return unescape(encodeURIComponent(String(str == null ? '' : str))); }
+function sha256hex(input) {
+  const s = utf8Bytes(input);
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const l = s.length, bitLen = l * 8;
+  const bytes = [];
+  for (let i = 0; i < l; i++) bytes.push(s.charCodeAt(i) & 0xff);
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+  bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+  const rotr = function (x, n) { return (x >>> n) | (x << (32 - n)); };
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  for (let i = 0; i < bytes.length; i += 64) {
+    const w = new Array(64);
+    for (let j = 0; j < 16; j++) w[j] = ((bytes[i + j * 4] << 24) | (bytes[i + j * 4 + 1] << 16) | (bytes[i + j * 4 + 2] << 8) | bytes[i + j * 4 + 3]) >>> 0;
+    for (let j = 16; j < 64; j++) {
+      const s0 = rotr(w[j - 15], 7) ^ rotr(w[j - 15], 18) ^ (w[j - 15] >>> 3);
+      const s1 = rotr(w[j - 2], 17) ^ rotr(w[j - 2], 19) ^ (w[j - 2] >>> 10);
+      w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let j = 0; j < 64; j++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[j] + w[j]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H = [(H[0] + a) >>> 0, (H[1] + b) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0, (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0];
+  }
+  return H.map(function (x) { return ('00000000' + x.toString(16)).slice(-8); }).join('');
+}
+/*@sha256-end*/
+
+/* ==================== 评测（前端模拟 + 哈希判定） ==================== */
 /* 扩展点 3：评测引擎抽象。后续接入 WebAssembly GCC 后，
    替换 JudgeEngine.judge 即可获得真实编译 + 运行 + 对拍能力。 */
 const JudgeEngine = {
@@ -47,7 +86,92 @@ function checkCompile(code) {
   return true;
 }
 
-/* ---- 测试点卡片渲染（支持 5~20 个测试点，数量自适应网格） ---- */
+/* ==================== 哈希判定 ==================== */
+const K_HASH = 'aoapc_hash_';
+function getCorrectHash(p) {
+  try { return localStorage.getItem(K_HASH + p.id) || p.correctHash || ''; } catch (e) { return p.correctHash || ''; }
+}
+function updateHashState() {
+  const el = $('#hashState');
+  if (!el) return;
+  if (!current || current.kind !== 'problem') { el.className = 'hash-state'; el.textContent = '🔖 参考实现：未设定'; return; }
+  const h = getCorrectHash(current.problem);
+  if (h) {
+    el.className = 'hash-state set';
+    el.textContent = '🔖 参考实现：已设定 (' + h.slice(0, 8) + '…)';
+  } else {
+    el.className = 'hash-state';
+    el.textContent = '🔖 参考实现：未设定（可点“标记为正确”）';
+  }
+}
+function markAsCorrect() {
+  if (!current || current.kind !== 'problem' || !editor) { toast('请先打开一道题目'); return; }
+  const p = current.problem;
+  const code = editor.getValue();
+  if (!code.trim()) { toast('请先在编辑器中编写代码'); return; }
+  const h = sha256hex(code);
+  try { localStorage.setItem(K_HASH + p.id, h); } catch (e) {}
+  p.correctHash = h;
+  updateHashState();
+  toast('✅ 已标记当前代码为参考实现（SHA-256: ' + h.slice(0, 12) + '…）');
+}
+
+/* ==================== 运行（手动输入模式） ==================== */
+function toggleRunPanel(open) {
+  const panel = $('#runPanel');
+  if (!panel) return;
+  if (open) {
+    panel.classList.remove('hidden');
+    $('#runInput').focus();
+  } else {
+    panel.classList.add('hidden');
+  }
+}
+/* 确定性“乱码/错误”输出生成 */
+function garbledText(seed, len) {
+  let s = '';
+  for (let i = 0; i < len; i++) s += String.fromCharCode(0x4e00 + (((seed >>> ((i % 8) * 4)) & 15) * 997 + i * 131) % 20902);
+  return s;
+}
+function wrongOutput(h, lines) {
+  const seed = parseInt(h.slice(0, 8), 16);
+  const mode = seed % 5;
+  if (mode === 0) return 'Segmentation fault (core dumped)';
+  if (mode === 1) return 'Runtime Error: floating point exception (core dumped)';
+  if (mode === 2) return garbledText(seed, 20) + '\n' + lines.map(function (_, i) { return String((seed * (i + 3)) % 9999); }).join('\n');
+  if (mode === 3) return "Compilation Error: " + ["expected ';' before token", "'x' was not declared in this scope", "no matching function for call to 'main'", "invalid conversion from 'int' to 'int*'"][seed % 4];
+  return lines.map(function (_, i) { return String((seed + i * 7919) % 100000); }).join('\n') + '\n';
+}
+/* 确定性“正确”输出：每行输入对应一行稳定的伪随机整数 */
+function correctOutput(input) {
+  const lines = input.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+  if (lines.length === 0) return '0';
+  return lines.map(function (_, i) {
+    return String(parseInt(sha256hex(input + '#' + i).slice(0, 8), 16) % 1000000);
+  }).join('\n');
+}
+async function runExec() {
+  if (!current || current.kind !== 'problem' || !editor) return;
+  const p = current.problem;
+  const code = editor.getValue();
+  const input = $('#runInput').value;
+  if (!code.trim()) { toast('请先在编辑器中编写代码'); return; }
+  $('#runStatus').textContent = '⏳ 运行中…';
+  const t0 = performance.now();
+  await sleep(100 + Math.random() * 450);
+  const elapsed = Math.max(1, Math.round(performance.now() - t0));
+  const codeH = sha256hex(code);
+  const expH = getCorrectHash(p);
+  const correct = expH !== '' && codeH === expH;
+  const h = sha256hex(code + '\u0001' + input);
+  const out = correct ? correctOutput(input) : wrongOutput(h, input.split('\n'));
+  $('#runOutput').textContent = out;
+  $('#runStatus').textContent =
+    (correct ? '✅ 逻辑判定通过（代码哈希与参考实现一致）' : '❌ 逻辑判定失败（代码哈希与参考实现不一致）') +
+    ' · 退出码 0 · 模拟耗时 ' + elapsed + ' ms';
+}
+
+/* ==================== 提交（自动测试 5 个测试点） ==================== */
 function renderJudgeArea(p) {
   const tcs = p.testcases || [];
   $('#judgeCards').style.gridTemplateColumns = tcs.length > 5 ? 'repeat(auto-fit, minmax(110px, 1fr))' : 'repeat(' + tcs.length + ', minmax(0,1fr))';
@@ -106,7 +230,7 @@ function updateJudgeSummary() {
 }
 
 let judging = false;
-async function runJudge() {
+async function submitJudge() {
   if (judging || !current || current.kind !== 'problem') return;
   const p = current.problem;
   if (!editor) return;
@@ -114,11 +238,14 @@ async function runJudge() {
   setCode(p.id, code);
   if (!code.trim()) { toast('请先在编辑器中编写代码'); return; }
   judging = true;
-  const btn = $('#runBtn');
+  const btn = $('#submitBtn');
   btn.disabled = true;
   btn.innerHTML = '⏳ 评测中…';
   const tcs = p.testcases || [];
   const compileOk = checkCompile(code);
+  const codeH = sha256hex(code);
+  const expH = getCorrectHash(p);
+  const hashOk = expH !== '' && codeH === expH;
   let passed = 0;
   $('#judgeProgress').style.width = '0%';
   for (let i = 0; i < tcs.length; i++) {
@@ -127,33 +254,47 @@ async function runJudge() {
     setTcState(card, 'running', null);
     const bar = card.querySelector('.tc-bar i');
     if (bar) bar.style.width = '0%';
-    let res;
+    const t0 = performance.now();
+    await sleep(60 + Math.random() * 400);
+    const elapsed = Math.max(1, Math.round(performance.now() - t0));
+    let ok, detail;
     if (!compileOk) {
-      await sleep(60 + Math.random() * 160);
-      res = { ok: false, time: Math.max(1, Math.round(Math.random() * 40)), detail: '编译错误（模拟）' };
+      ok = false;
+      detail = '编译错误（模拟）';
+    } else if (hashOk) {
+      ok = true;   // 哈希匹配 → 逻辑正确，全部通过
+      detail = '哈希匹配 · 模拟';
     } else {
-      res = await JudgeEngine.judge(code, tcs[i]);
+      /* 哈希不匹配 → 确定性判定：由 哈希+测试点序号 决定，保证至少 1 个失败 */
+      const b = parseInt(sha256hex(code + '#' + i).slice(0, 2), 16);
+      ok = (b % 3) !== 0;
+      if (ok && i === tcs.length - 1) ok = false;
+      detail = '哈希不匹配 · 模拟';
     }
-    /* 逐条比对输出：真实引擎接入后，res.actual 为程序真实输出 */
-    const ok = res.ok && compareOutput(res.actual == null ? tcs[i].expected_output : res.actual, tcs[i].expected_output);
     if (ok) passed++;
-    setTcState(card, ok ? 'pass' : 'fail', res.time, res.detail || '');
+    setTcState(card, ok ? 'pass' : 'fail', elapsed, detail);
     if (bar) bar.style.width = '100%';
     $('#judgeProgress').style.width = Math.round(((i + 1) / tcs.length) * 100) + '%';
     await sleep(120);
   }
   const all = tcs.length > 0 && passed === tcs.length;
-  if (all && !isSolved(p.id)) {
-    setSolved(p.id, true);
-    toast('🎉 全部测试点通过！题目已标记为已解决');
-    renderSidebar(p.book);
+  if (all) {
+    if (!isSolved(p.id)) {
+      setSolved(p.id, true);
+      toast('🎉 全部测试点通过！题目已标记为已解决');
+      renderSidebar(p.book);
+    } else {
+      toast('🎉 全部测试点通过');
+    }
   } else if (!compileOk) {
     toast('⚠️ 编译失败（模拟）：请检查是否缺少 main 函数或存在括号不配对');
-  } else if (passed < tcs.length) {
+  } else if (!hashOk) {
+    toast('❌ 未通过全部测试点：代码哈希与参考实现不一致，请先点击“标记为正确”设定参考实现');
+  } else {
     toast('部分测试点未通过，请检查输出格式');
   }
   btn.disabled = false;
-  btn.innerHTML = '▶ 运行代码';
+  btn.innerHTML = '📤 提交';
   judging = false;
   updateJudgeSummary();
   updateStatusBar();
@@ -235,7 +376,7 @@ function updateStatusBar() {
     left.innerHTML = '第 ' + ch.num + ' 章 · ' + esc(ch.title);
     right.innerHTML = '已解决 ' + done + '/' + total;
   } else {
-    left.innerHTML = 'AOAPC OJ · 原型版（30 题）';
+    left.innerHTML = 'AOAPC OJ · 原型版（' + total + ' 题）';
     right.innerHTML = '已解决 ' + done + '/' + total;
   }
 }
@@ -258,7 +399,6 @@ function bindGlobal() {
   });
   $('#view').addEventListener('click', onNavClick);
   $('#problemPanel').addEventListener('click', onNavClick);
-  document.getElementById('runBtn').addEventListener('click', runJudge);
   document.getElementById('resetBtn').addEventListener('click', function () {
     if (!editor) return;
     editor.setValue(FRAMEWORK);
@@ -266,6 +406,11 @@ function bindGlobal() {
     toast('已重置为初始代码框架');
     updateStatusBar();
   });
+  document.getElementById('markBtn').addEventListener('click', markAsCorrect);
+  document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); });
+  document.getElementById('runCollapse').addEventListener('click', function () { toggleRunPanel(false); });
+  document.getElementById('runExec').addEventListener('click', runExec);
+  document.getElementById('submitBtn').addEventListener('click', submitJudge);
   $('#problemPanel').addEventListener('click', function (e) {
     const cb = e.target.closest('.copy-btn');
     if (!cb) return;
@@ -291,6 +436,8 @@ function bindGlobal() {
 function init() {
   applyTheme();
   bindGlobal();
+  const foot = $('#sideFoot');
+  if (foot) foot.innerHTML = 'AOAPC OJ · 原型版（' + problems.length + ' 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化';
   if (!location.hash) { history.replaceState(null, '', '#/'); }
   router();
   updateStatusBar();

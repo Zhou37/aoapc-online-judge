@@ -23,7 +23,7 @@ function toast(msg) {
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
   { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6366f1', color2: '#8b5cf6', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~3 章共 30 道例题与习题。' },
-  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#0ea5e9', color2: '#10b981', blurb: '蓝书 · 算法进阶与实战训练（题库建设中，敬请期待）。' }
+  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#0ea5e9', color2: '#10b981', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~3 章共 30 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }
 
@@ -38,6 +38,8 @@ function buildChapters() {
   arr.forEach(function (c) { c.problems.sort(function (a, b) { return a.seq - b.seq; }); });
   return arr;
 }
+/* 兼容旧数据：未带 correctHash 字段的题目补空字符串占位 */
+problems.forEach(function (p) { if (!('correctHash' in p)) p.correctHash = ''; });
 const CHAPTERS = buildChapters();
 function chapterOf(id) { return CHAPTERS.find(function (c) { return c.id === id; }); }
 function problemOf(id) { return problems.find(function (p) { return p.id === id; }); }

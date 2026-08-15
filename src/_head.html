@@ -434,6 +434,44 @@ a { color: inherit; }
   padding: 5px 7px; resize: vertical;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* 哈希判定状态 */
+.hash-state { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); color: var(--warn); white-space: nowrap; }
+.hash-state.set { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+/* 运行面板（手动输入模式） */
+.run-panel {
+  flex: 0 0 auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.run-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.run-head b { font-size: 13px; }
+.run-hint { font-size: 11.5px; color: var(--text-3); flex: 1; }
+.btn.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+#runInput {
+  width: 100%; min-height: 88px; max-height: 200px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--card-solid); color: var(--text);
+  font-family: Consolas, Menlo, "Courier New", monospace;
+  font-size: 12.5px; line-height: 1.55;
+  padding: 8px 10px; resize: vertical;
+  outline: none;
+}
+#runInput:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+.run-actions { display: flex; align-items: center; gap: 12px; }
+.run-status { font-size: 12px; color: var(--text-2); }
+.run-out-wrap { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--card-solid); }
+.run-out-label { font-size: 11px; color: var(--text-3); padding: 5px 10px; background: rgba(148, 163, 184, 0.1); }
+.run-output {
+  margin: 0; padding: 9px 11px;
+  min-height: 60px; max-height: 220px; overflow: auto;
+  background: var(--code-bg); color: var(--code-text);
+  font-family: Consolas, Menlo, "Courier New", monospace;
+  font-size: 12.5px; line-height: 1.6;
+  white-space: pre-wrap; word-break: break-all;
+}
 /* 底部状态栏 */
 #statusbar {
   grid-area: status;
@@ -499,7 +537,7 @@ a { color: inherit; }
   <div id="sideBookSwitch"></div>
   <a class="side-home" data-nav="#/">🏠 首页</a>
   <nav id="sideChapters"></nav>
-  <div class="side-foot">AOAPC OJ · 原型版（30 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化</div>
+  <div class="side-foot" id="sideFoot"></div>
 </aside>
 <main id="main">
   <div id="view"></div>
@@ -507,13 +545,31 @@ a { color: inherit; }
     <div id="pdescPanel"></div>
     <div id="peditPanel">
       <div id="editorToolbar" class="glass">
-        <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span></div>
+        <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span><span class="hash-state" id="hashState">🔖 参考实现：未设定</span></div>
         <div class="et-right">
           <button class="btn ghost sm" id="resetBtn" title="恢复初始代码框架">↺ 重置</button>
-          <button class="btn primary sm" id="runBtn">▶ 运行代码</button>
+          <button class="btn ghost sm" id="markBtn" title="将当前代码设定为本题参考实现（用于哈希判定）">🔖 标记为正确</button>
+          <button class="btn ghost sm" id="runBtn" title="手动输入数据，模拟运行并查看输出">▶ 运行</button>
+          <button class="btn primary sm" id="submitBtn" title="自动跑该题 5 个测试点并判定">📤 提交</button>
         </div>
       </div>
       <div id="editorWrap"><textarea id="codeEditor" spellcheck="false" autocomplete="off"></textarea></div>
+      <div id="runPanel" class="run-panel hidden">
+        <div class="run-head">
+          <b>🧪 运行 · 自定义输入</b>
+          <span class="run-hint">模拟执行当前代码（基于代码 SHA-256 + 输入确定性生成输出），不做测试点比对</span>
+          <button class="btn ghost xs" id="runCollapse" title="收起">✕ 收起</button>
+        </div>
+        <textarea id="runInput" spellcheck="false" placeholder="在此输入自定义测试数据（多行文本），例如：&#10;5&#10;3 1 4 2 5"></textarea>
+        <div class="run-actions">
+          <button class="btn ghost sm" id="runExec">⚡ 执行</button>
+          <span class="run-status" id="runStatus">等待执行…</span>
+        </div>
+        <div class="run-out-wrap">
+          <div class="run-out-label">程序输出（模拟）</div>
+          <pre id="runOutput" class="run-output">（点击“执行”后，模拟输出将显示在这里）</pre>
+        </div>
+      </div>
       <div id="judgePanel">
         <div class="judge-head">
           <b>🧪 评测结果</b>

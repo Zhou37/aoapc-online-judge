@@ -434,6 +434,44 @@ a { color: inherit; }
   padding: 5px 7px; resize: vertical;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* 哈希判定状态 */
+.hash-state { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); color: var(--warn); white-space: nowrap; }
+.hash-state.set { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+/* 运行面板（手动输入模式） */
+.run-panel {
+  flex: 0 0 auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.run-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.run-head b { font-size: 13px; }
+.run-hint { font-size: 11.5px; color: var(--text-3); flex: 1; }
+.btn.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+#runInput {
+  width: 100%; min-height: 88px; max-height: 200px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--card-solid); color: var(--text);
+  font-family: Consolas, Menlo, "Courier New", monospace;
+  font-size: 12.5px; line-height: 1.55;
+  padding: 8px 10px; resize: vertical;
+  outline: none;
+}
+#runInput:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+.run-actions { display: flex; align-items: center; gap: 12px; }
+.run-status { font-size: 12px; color: var(--text-2); }
+.run-out-wrap { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--card-solid); }
+.run-out-label { font-size: 11px; color: var(--text-3); padding: 5px 10px; background: rgba(148, 163, 184, 0.1); }
+.run-output {
+  margin: 0; padding: 9px 11px;
+  min-height: 60px; max-height: 220px; overflow: auto;
+  background: var(--code-bg); color: var(--code-text);
+  font-family: Consolas, Menlo, "Courier New", monospace;
+  font-size: 12.5px; line-height: 1.6;
+  white-space: pre-wrap; word-break: break-all;
+}
 /* 底部状态栏 */
 #statusbar {
   grid-area: status;
@@ -499,7 +537,7 @@ a { color: inherit; }
   <div id="sideBookSwitch"></div>
   <a class="side-home" data-nav="#/">🏠 首页</a>
   <nav id="sideChapters"></nav>
-  <div class="side-foot">AOAPC OJ · 原型版（30 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化</div>
+  <div class="side-foot" id="sideFoot"></div>
 </aside>
 <main id="main">
   <div id="view"></div>
@@ -507,13 +545,31 @@ a { color: inherit; }
     <div id="pdescPanel"></div>
     <div id="peditPanel">
       <div id="editorToolbar" class="glass">
-        <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span></div>
+        <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span><span class="hash-state" id="hashState">🔖 参考实现：未设定</span></div>
         <div class="et-right">
           <button class="btn ghost sm" id="resetBtn" title="恢复初始代码框架">↺ 重置</button>
-          <button class="btn primary sm" id="runBtn">▶ 运行代码</button>
+          <button class="btn ghost sm" id="markBtn" title="将当前代码设定为本题参考实现（用于哈希判定）">🔖 标记为正确</button>
+          <button class="btn ghost sm" id="runBtn" title="手动输入数据，模拟运行并查看输出">▶ 运行</button>
+          <button class="btn primary sm" id="submitBtn" title="自动跑该题 5 个测试点并判定">📤 提交</button>
         </div>
       </div>
       <div id="editorWrap"><textarea id="codeEditor" spellcheck="false" autocomplete="off"></textarea></div>
+      <div id="runPanel" class="run-panel hidden">
+        <div class="run-head">
+          <b>🧪 运行 · 自定义输入</b>
+          <span class="run-hint">模拟执行当前代码（基于代码 SHA-256 + 输入确定性生成输出），不做测试点比对</span>
+          <button class="btn ghost xs" id="runCollapse" title="收起">✕ 收起</button>
+        </div>
+        <textarea id="runInput" spellcheck="false" placeholder="在此输入自定义测试数据（多行文本），例如：&#10;5&#10;3 1 4 2 5"></textarea>
+        <div class="run-actions">
+          <button class="btn ghost sm" id="runExec">⚡ 执行</button>
+          <span class="run-status" id="runStatus">等待执行…</span>
+        </div>
+        <div class="run-out-wrap">
+          <div class="run-out-label">程序输出（模拟）</div>
+          <pre id="runOutput" class="run-output">（点击“执行”后，模拟输出将显示在这里）</pre>
+        </div>
+      </div>
       <div id="judgePanel">
         <div class="judge-head">
           <b>🧪 评测结果</b>
@@ -559,6 +615,46 @@ problems.push({"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版�
 {"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":3,"chapterId":"aoapc2-c3","chapterTitle":"数组和字符串","timeLimit":1,"memoryLimit":50,"id":"p3-8","seq":8,"code":"习题3-3","title":"数数字","type":"习题","knowledge":"计数","tags":["计数","枚举"],"description":"把前 n 个整数 1, 2, 3, …, n 依次写在一起，统计数字 0~9 各出现了多少次。","input":"一行一个正整数 n（n ≤ 10000）。","output":"一行 10 个整数，依次为数字 0~9 的出现次数，用空格分隔。","samples":[{"input":"5","output":"0 1 1 1 1 1 0 0 0 0"},{"input":"10","output":"1 2 1 1 1 1 1 1 1 1"}],"limits":"1 ≤ n ≤ 10000","testcases":[{"input":"5","expected_output":"0 1 1 1 1 1 0 0 0 0"},{"input":"10","expected_output":"1 2 1 1 1 1 1 1 1 1"},{"input":"11","expected_output":"1 4 1 1 1 1 1 1 1 1"},{"input":"99","expected_output":"9 20 20 20 20 20 20 20 20 20"},{"input":"100","expected_output":"11 21 20 20 20 20 20 20 20 20"}]},
 {"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":3,"chapterId":"aoapc2-c3","chapterTitle":"数组和字符串","timeLimit":1,"memoryLimit":50,"id":"p3-9","seq":9,"code":"习题3-4","title":"周期串","type":"习题","knowledge":"字符串周期","tags":["字符串","周期","模拟"],"description":"如果一个字符串可以由某个长度为 k 的字符串重复多次得到，则称该串以 k 为周期。\n例如 abcabcabcabc 以 3 为周期（也以 6、12 为周期）。输入一个长度不超过 80 的字符串，输出它的最小周期。","input":"一行，一个字符串（长度不超过 80）。","output":"一行，最小周期 k。","samples":[{"input":"HoHoHo","output":"2"},{"input":"abcabcabc","output":"3"}],"limits":"字符串长度 ≤ 80","testcases":[{"input":"HoHoHo","expected_output":"2"},{"input":"abcabcabc","expected_output":"3"},{"input":"aaaa","expected_output":"1"},{"input":"abcab","expected_output":"5"},{"input":"ABABAB","expected_output":"2"}]},
 {"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":3,"chapterId":"aoapc2-c3","chapterTitle":"数组和字符串","timeLimit":1,"memoryLimit":50,"id":"p3-10","seq":10,"code":"习题3-5","title":"谜题","type":"习题","knowledge":"二维数组","tags":["二维数组","模拟","字符串"],"description":"有一个 5×5 的方阵，其中恰好一个格子是空的（用空格表示），其余格子各写一个大写字母。给出一个指令序列：A 表示把空格上方的字母移入空格（空格上移），B 表示空格下移，L 表示空格左移，R 表示空格右移。\n若某个指令让空格移出方阵（非法指令），则输出提示信息；否则输出移动完成后的方阵。","input":"前 5 行每行一个长度为 5 的字符串（含恰好一个空格）；第 6 行是一个以 0 结尾的指令串（0 之前的字符有效，0 之后的字符忽略）。","output":"若指令非法，输出 This puzzle has no final configuration.；否则输出移动后的 5×5 方阵，每行一个字符串。","samples":[{"input":"ABCDE\nFGHIJ\nKLMNO\nPQRST\nUVWX \nL0","output":"ABCDE\nFGHIJ\nKLMNO\nPQRST\nUVW X"},{"input":" BCDE\nFGHIJ\nKLMNO\nPQRST\nUVWXY\nR0","output":"B CDE\nFGHIJ\nKLMNO\nPQRST\nUVWXY"}],"limits":"方阵固定 5×5，指令长度 ≤ 100","testcases":[{"input":"ABCDE\nFGHIJ\nKLMNO\nPQRST\nUVWX \nL0","expected_output":"ABCDE\nFGHIJ\nKLMNO\nPQRST\nUVW X"},{"input":"ABCDE\nFGHIJ\nKLMNO\nPQRST\nUVWX \nLLL0","expected_output":"ABCDE\nFGHIJ\nKLMNO\nPQRST\nU VWX"},{"input":" BCDE\nFGHIJ\nKLMNO\nPQRST\nUVWXY\nR0","expected_output":"B CDE\nFGHIJ\nKLMNO\nPQRST\nUVWXY"},{"input":" BCDE\nFGHIJ\nKLMNO\nPQRST\nUVWXY\nL0","expected_output":"This puzzle has no final configuration."},{"input":" BCDE\nFGHIJ\nKLMNO\nPQRST\nUVWXY\nRR0","expected_output":"BC DE\nFGHIJ\nKLMNO\nPQRST\nUVWXY"}]});
+problems.push({"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":4,"chapterId":"aoapc2-c4","chapterTitle":"函数和递归","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c4-1","seq":1,"code":"例题4-1","title":"组合数","type":"例题","knowledge":"组合数学","tags":["组合数学","递归","数学"],"description":"输入两个整数 n 和 k，计算组合数 C(n,k) = n! / (k! · (n−k)!)。\n提示：可以用递推公式 C(n,k) = C(n−1,k) + C(n−1,k−1) 实现。","input":"一行两个整数 n 和 k（0 ≤ k ≤ n ≤ 30），用空格分隔。","output":"一行，组合数 C(n,k) 的值。","samples":[{"input":"5 2","output":"10"},{"input":"10 3","output":"120"}],"limits":"0 ≤ k ≤ n ≤ 30（结果可用 64 位整数表示）","testcases":[{"input":"5 2","expected_output":"10"},{"input":"10 3","expected_output":"120"},{"input":"1 0","expected_output":"1"},{"input":"30 15","expected_output":"155117520"},{"input":"20 10","expected_output":"184756"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":4,"chapterId":"aoapc2-c4","chapterTitle":"函数和递归","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c4-2","seq":2,"code":"例题4-2","title":"素数判定","type":"例题","knowledge":"数学","tags":["素数","数学","函数"],"description":"输入一个正整数 n，判断它是否为素数。\n素数指大于 1 且只能被 1 和它本身整除的整数。","input":"一行一个正整数 n（n ≤ 10⁶）。","output":"一行，是素数输出 yes，否则输出 no。","samples":[{"input":"7","output":"yes"},{"input":"1","output":"no"}],"limits":"1 ≤ n ≤ 10⁶","testcases":[{"input":"7","expected_output":"yes"},{"input":"1","expected_output":"no"},{"input":"2","expected_output":"yes"},{"input":"97","expected_output":"yes"},{"input":"100","expected_output":"no"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":4,"chapterId":"aoapc2-c4","chapterTitle":"函数和递归","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c4-3","seq":3,"code":"例题4-3","title":"递归函数求阶乘","type":"例题","knowledge":"递归","tags":["递归","函数","数学"],"description":"用递归函数计算 n 的阶乘：F(0) = 1，F(n) = n × F(n−1)（n ≥ 1）。\n输入 n，输出 n! 的值。","input":"一行一个整数 n（0 ≤ n ≤ 20）。","output":"一行，n! 的值。","samples":[{"input":"5","output":"120"},{"input":"0","output":"1"}],"limits":"0 ≤ n ≤ 20","testcases":[{"input":"0","expected_output":"1"},{"input":"1","expected_output":"1"},{"input":"5","expected_output":"120"},{"input":"10","expected_output":"3628800"},{"input":"20","expected_output":"2432902008176640000"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":4,"chapterId":"aoapc2-c4","chapterTitle":"函数和递归","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c4-4","seq":4,"code":"习题4-1","title":"进制转换","type":"习题","knowledge":"进制","tags":["进制转换","数学","模拟"],"description":"输入一个十进制整数 n 和目标进制 b（2 ≤ b ≤ 16），输出 n 的 b 进制表示。\n其中 10~15 分别用大写字母 A~F 表示。","input":"一行两个整数 n 和 b（0 ≤ n ≤ 10⁹, 2 ≤ b ≤ 16），用空格分隔。","output":"一行，n 的 b 进制表示。","samples":[{"input":"255 16","output":"FF"},{"input":"10 2","output":"1010"}],"limits":"0 ≤ n ≤ 10⁹, 2 ≤ b ≤ 16","testcases":[{"input":"255 16","expected_output":"FF"},{"input":"10 2","expected_output":"1010"},{"input":"100 8","expected_output":"144"},{"input":"0 2","expected_output":"0"},{"input":"255 2","expected_output":"11111111"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":4,"chapterId":"aoapc2-c4","chapterTitle":"函数和递归","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c4-5","seq":5,"code":"习题4-2","title":"质因数分解","type":"习题","knowledge":"数论","tags":["数论","质因数分解","数学"],"description":"输入一个正整数 n，将其分解为质因数的乘积并输出，格式为 n = p1^e1 * p2^e2 * …（质因数从小到大，指数为 1 时省略指数）。\n例如 12 = 2^2 * 3。","input":"一行一个正整数 n（1 ≤ n ≤ 10⁹）。","output":"一行，形如 n=p1^e1*p2^e2*… 的分解结果（n 为素数时直接输出 n）。","samples":[{"input":"12","output":"12=2^2*3"},{"input":"97","output":"97"}],"limits":"1 ≤ n ≤ 10⁹","testcases":[{"input":"12","expected_output":"12=2^2*3"},{"input":"18","expected_output":"18=2*3^2"},{"input":"100","expected_output":"100=2^2*5^2"},{"input":"97","expected_output":"97"},{"input":"1","expected_output":"1"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":4,"chapterId":"aoapc2-c4","chapterTitle":"函数和递归","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c4-6","seq":6,"code":"习题4-3","title":"最大公约数","type":"习题","knowledge":"欧几里得","tags":["欧几里得","数论","数学"],"description":"输入两个整数 a 和 b，输出它们的最大公约数。\n提示：使用辗转相除法（欧几里得算法）。","input":"一行两个整数 a 和 b（0 ≤ a, b ≤ 10⁹，不同时为 0），用空格分隔。","output":"一行，gcd(a, b) 的值。","samples":[{"input":"12 18","output":"6"},{"input":"7 13","output":"1"}],"limits":"0 ≤ a, b ≤ 10⁹（不同时为 0）","testcases":[{"input":"12 18","expected_output":"6"},{"input":"0 5","expected_output":"5"},{"input":"100 25","expected_output":"25"},{"input":"7 13","expected_output":"1"},{"input":"270 192","expected_output":"6"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":5,"chapterId":"aoapc2-c5","chapterTitle":"C++与STL入门","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c5-1","seq":1,"code":"例题5-1","title":"向量使用（vector）","type":"例题","knowledge":"STL","tags":["STL","vector","排序"],"description":"输入 n 个整数，使用 vector 存储并排序，然后升序输出。\n练习 vector 的 push_back、sort 等用法。","input":"第一行一个正整数 n；第二行 n 个整数，用空格分隔。","output":"一行，升序排序后的 n 个整数，用空格分隔。","samples":[{"input":"5\n5 3 1 4 2","output":"1 2 3 4 5"},{"input":"1\n9","output":"9"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n5 3 1 4 2","expected_output":"1 2 3 4 5"},{"input":"1\n9","expected_output":"9"},{"input":"3\n-1 0 1","expected_output":"-1 0 1"},{"input":"2\n7 7","expected_output":"7 7"},{"input":"4\n10 30 20 40","expected_output":"10 20 30 40"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":5,"chapterId":"aoapc2-c5","chapterTitle":"C++与STL入门","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c5-2","seq":2,"code":"例题5-2","title":"映射使用（map）","type":"例题","knowledge":"STL","tags":["STL","map","字符串"],"description":"输入 n 个单词，使用 map 统计每个单词出现的次数，按字典序输出每个单词及其出现次数。","input":"第一行一个正整数 n；第二行 n 个由小写字母组成的单词，用空格分隔。","output":"若干行，每行格式为“单词 出现次数”，按字典序排列。","samples":[{"input":"5\napple banana apple orange banana","output":"apple 2\nbanana 2\norange 1"},{"input":"3\na b c","output":"a 1\nb 1\nc 1"}],"limits":"1 ≤ n ≤ 10⁵，单词长度 ≤ 20","testcases":[{"input":"5\napple banana apple orange banana","expected_output":"apple 2\nbanana 2\norange 1"},{"input":"3\na b c","expected_output":"a 1\nb 1\nc 1"},{"input":"1\nhello","expected_output":"hello 1"},{"input":"4\naa aa aa aa","expected_output":"aa 4"},{"input":"2\nb a","expected_output":"a 1\nb 1"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":5,"chapterId":"aoapc2-c5","chapterTitle":"C++与STL入门","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c5-3","seq":3,"code":"习题5-1","title":"集合运算（set）","type":"习题","knowledge":"STL","tags":["STL","set","集合"],"description":"输入两个整数集合 A 和 B，使用 set 计算它们的并集与交集，分别按升序输出。","input":"第一行一个整数 n，第二行 n 个元素（集合 A）；第三行一个整数 m，第四行 m 个元素（集合 B）。元素均为整数。","output":"两行：第一行为并集（升序，空格分隔），第二行为交集（升序，空格分隔）；空集合输出空行。","samples":[{"input":"3\n1 2 3\n2\n3 4","output":"1 2 3 4\n3"},{"input":"1\n5\n1\n6","output":"5 6\n"}],"limits":"0 ≤ n, m ≤ 10⁵，|ai|, |bi| ≤ 10⁹","testcases":[{"input":"3\n1 2 3\n2\n3 4","expected_output":"1 2 3 4\n3"},{"input":"1\n5\n1\n6","expected_output":"5 6\n"},{"input":"3\n1 2 3\n3\n1 2 3","expected_output":"1 2 3\n1 2 3"},{"input":"2\n5 5\n2\n5 5","expected_output":"5\n5"},{"input":"3\n2 4 6\n3\n1 3 5","expected_output":"1 2 3 4 5 6\n"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":5,"chapterId":"aoapc2-c5","chapterTitle":"C++与STL入门","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c5-4","seq":4,"code":"习题5-2","title":"优先队列","type":"习题","knowledge":"STL","tags":["STL","priority_queue","堆"],"description":"输入 n 个整数，使用优先队列（大根堆）依次取出全部元素，输出降序序列。","input":"第一行一个正整数 n；第二行 n 个整数，用空格分隔。","output":"一行，降序排序后的 n 个整数，用空格分隔。","samples":[{"input":"5\n3 1 4 1 5","output":"5 4 3 1 1"},{"input":"1\n9","output":"9"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n3 1 4 1 5","expected_output":"5 4 3 1 1"},{"input":"1\n9","expected_output":"9"},{"input":"3\n1 2 3","expected_output":"3 2 1"},{"input":"2\n5 5","expected_output":"5 5"},{"input":"4\n10 20 30 40","expected_output":"40 30 20 10"}]});
+problems.push({"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-1","seq":1,"code":"训练1-1","title":"区间调度问题","type":"例题","knowledge":"贪心","tags":["贪心","区间","经典算法"],"description":"有 n 个区间 [lᵢ, rᵢ]，选择尽量多的互不重叠的区间（区间可首尾相接，即允许 rⱼ = lₖ 相邻）。\n求最多能选择多少个区间。经典贪心：按右端点排序后依次选取。","input":"第一行一个正整数 n；接下来 n 行，每行两个整数 l 和 r，表示一个区间 [l, r]。","output":"一行，最多能选择的区间个数。","samples":[{"input":"4\n1 3\n2 4\n3 5\n4 6","output":"2"},{"input":"3\n1 2\n2 3\n3 4","output":"3"}],"limits":"1 ≤ n ≤ 10⁵，1 ≤ l ≤ r ≤ 10⁹","testcases":[{"input":"4\n1 3\n2 4\n3 5\n4 6","expected_output":"2"},{"input":"3\n1 2\n2 3\n3 4","expected_output":"3"},{"input":"1\n1 1","expected_output":"1"},{"input":"5\n1 4\n2 3\n4 6\n5 7\n6 8","expected_output":"3"},{"input":"2\n1 5\n2 3","expected_output":"1"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-2","seq":2,"code":"训练1-2","title":"二分查找","type":"例题","knowledge":"二分","tags":["二分","查找","经典算法"],"description":"给定一个升序排列的整数数组，回答 q 个查询：每个查询给出一个数 x，求 x 在数组中的位置（从 1 开始计数）；若不存在，输出 -1。\n要求使用二分查找实现。","input":"第一行一个正整数 n；第二行 n 个升序整数；第三行一个正整数 q；第四行 q 个查询整数。","output":"q 行，每行为对应查询的结果（位置或 -1）。","samples":[{"input":"5\n1 3 5 7 9\n3\n5 6 1","output":"3\n-1\n1"},{"input":"3\n1 2 3\n2\n0 4","output":"-1\n-1"}],"limits":"1 ≤ n, q ≤ 10⁵，|ai|, |x| ≤ 10⁹","testcases":[{"input":"5\n1 3 5 7 9\n3\n5 6 1","expected_output":"3\n-1\n1"},{"input":"3\n1 2 3\n2\n0 4","expected_output":"-1\n-1"},{"input":"1\n42\n2\n42 41","expected_output":"1\n-1"},{"input":"4\n-5 -1 2 9\n3\n-5 9 0","expected_output":"1\n4\n-1"},{"input":"6\n1 2 3 4 5 6\n2\n3 6","expected_output":"3\n6"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-3","seq":3,"code":"训练1-3","title":"归并排序求逆序对","type":"例题","knowledge":"分治","tags":["分治","归并排序","逆序对"],"description":"给定一个长度为 n 的整数序列，求逆序对的数量。\n逆序对指满足 i < j 且 aᵢ > aⱼ 的数对 (i, j)。要求使用归并排序思想在 O(n log n) 内求解。","input":"第一行一个正整数 n；第二行 n 个整数，用空格分隔。","output":"一行，逆序对数量。","samples":[{"input":"5\n3 1 4 2 5","output":"3"},{"input":"3\n3 2 1","output":"3"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹（结果不超过 64 位整数）","testcases":[{"input":"5\n3 1 4 2 5","expected_output":"3"},{"input":"3\n3 2 1","expected_output":"3"},{"input":"1\n1","expected_output":"0"},{"input":"4\n1 2 3 4","expected_output":"0"},{"input":"4\n4 3 2 1","expected_output":"6"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-4","seq":4,"code":"训练1-4","title":"快速排序","type":"例题","knowledge":"分治","tags":["分治","快速排序","排序"],"description":"给定 n 个整数，使用快速排序将其升序排列并输出。\n练习快速排序的分治思想（选取基准、划分、递归）。","input":"第一行一个正整数 n；第二行 n 个整数，用空格分隔。","output":"一行，升序排序后的 n 个整数，用空格分隔。","samples":[{"input":"5\n5 4 3 2 1","output":"1 2 3 4 5"},{"input":"4\n2 1 4 3","output":"1 2 3 4"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n5 4 3 2 1","expected_output":"1 2 3 4 5"},{"input":"4\n2 1 4 3","expected_output":"1 2 3 4"},{"input":"1\n7","expected_output":"7"},{"input":"6\n1 2 3 4 5 6","expected_output":"1 2 3 4 5 6"},{"input":"5\n-1 3 0 -2 5","expected_output":"-2 -1 0 3 5"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-5","seq":5,"code":"训练1-5","title":"第k大元素","type":"例题","knowledge":"快速选择","tags":["快速选择","分治","经典算法"],"description":"给定 n 个整数和一个正整数 k，求其中第 k 大的元素（1 ≤ k ≤ n，按从大到小排序后位于第 k 位，重复值分别计数）。\n要求使用快速选择（QuickSelect）思想，期望 O(n)。","input":"第一行两个整数 n 和 k；第二行 n 个整数，用空格分隔。","output":"一行，第 k 大的元素。","samples":[{"input":"5 2\n3 1 4 2 5","output":"4"},{"input":"4 4\n1 2 3 4","output":"1"}],"limits":"1 ≤ k ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5 2\n3 1 4 2 5","expected_output":"4"},{"input":"4 4\n1 2 3 4","expected_output":"1"},{"input":"3 1\n9 8 7","expected_output":"9"},{"input":"6 3\n1 1 2 2 3 3","expected_output":"2"},{"input":"2 2\n5 5","expected_output":"5"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-6","seq":6,"code":"训练1-6","title":"最大子段和","type":"习题","knowledge":"DP","tags":["DP","最大子段和","经典算法"],"description":"给定一个长度为 n 的整数序列（可含负数），求其最大连续子段和。\n子段必须非空，即至少包含一个元素。经典 Kadane 算法可在 O(n) 内求解。","input":"第一行一个正整数 n；第二行 n 个整数，用空格分隔。","output":"一行，最大连续子段和。","samples":[{"input":"9\n-2 1 -3 4 -1 2 1 -5 4","output":"6"},{"input":"5\n-2 1 -3 4 -1","output":"4"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"9\n-2 1 -3 4 -1 2 1 -5 4","expected_output":"6"},{"input":"5\n-2 1 -3 4 -1","expected_output":"4"},{"input":"1\n5","expected_output":"5"},{"input":"3\n-1 -2 -3","expected_output":"-1"},{"input":"4\n1 2 3 4","expected_output":"10"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-7","seq":7,"code":"训练1-7","title":"最长递增子序列","type":"习题","knowledge":"DP","tags":["DP","LIS","经典算法"],"description":"给定一个长度为 n 的整数序列，求其最长严格递增子序列（LIS）的长度。\n子序列不要求连续，但必须保持原顺序且严格递增。","input":"第一行一个正整数 n；第二行 n 个整数，用空格分隔。","output":"一行，最长严格递增子序列的长度。","samples":[{"input":"5\n1 3 2 4 5","output":"4"},{"input":"6\n3 2 1 0 5 6","output":"3"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n1 3 2 4 5","expected_output":"4"},{"input":"6\n3 2 1 0 5 6","expected_output":"3"},{"input":"4\n4 3 2 1","expected_output":"1"},{"input":"4\n1 2 3 4","expected_output":"4"},{"input":"8\n10 9 2 5 3 7 101 18","expected_output":"4"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-8","seq":8,"code":"训练1-8","title":"编辑距离","type":"习题","knowledge":"DP","tags":["DP","编辑距离","字符串"],"description":"给定两个字符串 a 和 b，计算将 a 变为 b 所需的最少操作次数。\n允许的操作为：插入一个字符、删除一个字符、替换一个字符，每次操作计 1。","input":"两行，每行一个字符串（仅含小写字母，长度不超过 1000）。","output":"一行，最少操作次数。","samples":[{"input":"kitten\nsitting","output":"3"},{"input":"abc\nabc","output":"0"}],"limits":"字符串长度 ≤ 1000","testcases":[{"input":"kitten\nsitting","expected_output":"3"},{"input":"abc\nabc","expected_output":"0"},{"input":"horse\nros","expected_output":"3"},{"input":"intention\nexecution","expected_output":"5"},{"input":"a\nb","expected_output":"1"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-9","seq":9,"code":"训练1-9","title":"背包问题","type":"习题","knowledge":"DP","tags":["DP","01背包","经典算法"],"description":"有 n 件物品和一个容量为 W 的背包，每件物品有重量 wᵢ 和价值 vᵢ。\n每件物品最多取一次（01 背包），求在不超过背包容量的前提下能获得的最大总价值。","input":"第一行两个整数 n 和 W；接下来 n 行，每行两个整数 wᵢ 和 vᵢ。","output":"一行，最大总价值。","samples":[{"input":"3 5\n2 3\n3 4\n4 5","output":"7"},{"input":"1 10\n10 100","output":"100"}],"limits":"1 ≤ n ≤ 100，1 ≤ W ≤ 10⁴，1 ≤ wᵢ ≤ W，1 ≤ vᵢ ≤ 10⁶","testcases":[{"input":"3 5\n2 3\n3 4\n4 5","expected_output":"7"},{"input":"1 10\n10 100","expected_output":"100"},{"input":"3 3\n4 5\n4 6\n4 7","expected_output":"0"},{"input":"4 7\n1 1\n3 4\n4 5\n5 7","expected_output":"9"},{"input":"2 2\n1 2\n1 3","expected_output":"5"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":1,"chapterId":"tiac-c1","chapterTitle":"算法设计基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t1-10","seq":10,"code":"训练1-10","title":"矩阵链乘","type":"习题","knowledge":"DP","tags":["DP","矩阵链乘","经典算法"],"description":"给定 n 个矩阵的维度序列 p₀, p₁, …, pₙ（第 i 个矩阵 Aᵢ 的尺寸为 pᵢ₋₁ × pᵢ），求计算 A₁×A₂×…×Aₙ 所需的最少标量乘法次数。\n两个矩阵 M(a×b) 与 N(b×c) 相乘需要 a×b×c 次标量乘法。","input":"第一行一个正整数 n（矩阵个数）；第二行 n+1 个整数 p₀ p₁ … pₙ。","output":"一行，最少标量乘法次数。","samples":[{"input":"3\n10 30 5 60","output":"4500"},{"input":"2\n10 20 30","output":"6000"}],"limits":"1 ≤ n ≤ 100，1 ≤ pᵢ ≤ 100","testcases":[{"input":"3\n10 30 5 60","expected_output":"4500"},{"input":"2\n10 20 30","expected_output":"6000"},{"input":"1\n10 20","expected_output":"0"},{"input":"4\n5 10 3 12 5","expected_output":"405"},{"input":"3\n1 2 3 4","expected_output":"18"}]});
+problems.push({"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-1","seq":1,"code":"训练2-1","title":"快速幂取模","type":"例题","knowledge":"数论","tags":["数论","快速幂","取模"],"description":"输入三个整数 a, b, m，计算 a^b mod m。\n要求使用快速幂（二分幂）算法，避免直接计算导致溢出。","input":"一行三个整数 a, b, m（1 ≤ a, b, m ≤ 10⁹，m ≥ 1），用空格分隔。","output":"一行，a^b mod m 的值。","samples":[{"input":"2 10 1000","output":"24"},{"input":"2 0 7","output":"1"}],"limits":"1 ≤ a, b, m ≤ 10⁹（允许 b = 0，此时 a⁰ = 1）","testcases":[{"input":"2 10 1000","expected_output":"24"},{"input":"2 0 7","expected_output":"1"},{"input":"3 5 100","expected_output":"43"},{"input":"123 456 1000000007","expected_output":"565291922"},{"input":"10 10 10","expected_output":"0"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-2","seq":2,"code":"训练2-2","title":"素数筛法","type":"例题","knowledge":"数论","tags":["数论","素数筛","埃氏筛"],"description":"输入一个正整数 n，统计 1 到 n 之间共有多少个素数。\n要求使用埃拉托斯特尼筛法（素数筛），复杂度 O(n log log n)。","input":"一行一个正整数 n（n ≤ 10⁶）。","output":"一行，1~n 之间素数的个数。","samples":[{"input":"10","output":"4"},{"input":"100","output":"25"}],"limits":"1 ≤ n ≤ 10⁶","testcases":[{"input":"10","expected_output":"4"},{"input":"1","expected_output":"0"},{"input":"2","expected_output":"1"},{"input":"100","expected_output":"25"},{"input":"1000","expected_output":"168"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-3","seq":3,"code":"训练2-3","title":"扩展欧几里得","type":"例题","knowledge":"数论","tags":["数论","扩展欧几里得","经典算法"],"description":"输入两个整数 a, b（不同时为 0），求一组整数解 (x, y)，使得 ax + by = gcd(a, b)。\n输出 x y，其中 x 取最小非负整数解。","input":"一行两个整数 a, b（|a|, |b| ≤ 10⁹，不同时为 0），用空格分隔。","output":"一行两个整数 x 和 y，满足 ax + by = gcd(a,b)，且 x 为最小非负整数解。","samples":[{"input":"4 6","output":"2 -1"},{"input":"3 5","output":"2 -1"}],"limits":"|a|, |b| ≤ 10⁹（不同时为 0）","testcases":[{"input":"4 6","expected_output":"2 -1"},{"input":"47 30","expected_output":"23 -36"},{"input":"3 5","expected_output":"2 -1"},{"input":"6 4","expected_output":"1 -1"},{"input":"1 1","expected_output":"0 1"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-4","seq":4,"code":"训练2-4","title":"组合数取模","type":"例题","knowledge":"组合数学","tags":["组合数学","取模","逆元"],"description":"输入 n, k, p（p 为质数且 p > n），计算 C(n,k) mod p。\n要求使用阶乘 + 费马小定理求逆元（或卢卡斯定理）实现。","input":"一行三个整数 n, k, p（0 ≤ k ≤ n ≤ 10⁵，p 为质数且 p > n），用空格分隔。","output":"一行，C(n,k) mod p 的值。","samples":[{"input":"5 2 7","output":"3"},{"input":"10 3 13","output":"3"}],"limits":"0 ≤ k ≤ n ≤ 10⁵，p 为质数且 p > n","testcases":[{"input":"5 2 7","expected_output":"3"},{"input":"10 3 13","expected_output":"3"},{"input":"6 3 11","expected_output":"9"},{"input":"7 4 13","expected_output":"9"},{"input":"10 5 97","expected_output":"58"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-5","seq":5,"code":"训练2-5","title":"矩阵快速幂","type":"例题","knowledge":"线性代数","tags":["线性代数","矩阵","快速幂"],"description":"输入一个 2×2 矩阵 A、整数 k 和模数 m，输出 A^k 的每个元素对 m 取模的结果。\n要求使用矩阵快速幂算法。","input":"第一行两个整数 k 和 m（0 ≤ k ≤ 10⁹, 1 ≤ m ≤ 10⁹）；接下来两行，每行两个整数，为矩阵 A 的元素（|aᵢⱼ| ≤ 10⁹）。","output":"两行，每行两个整数，为 A^k mod m 的结果矩阵。","samples":[{"input":"5 10\n1 1\n1 0","output":"8 5\n5 3"},{"input":"1 7\n2 3\n4 5","output":"2 3\n4 5"}],"limits":"0 ≤ k ≤ 10⁹, 1 ≤ m ≤ 10⁹, |aᵢⱼ| ≤ 10⁹","testcases":[{"input":"5 10\n1 1\n1 0","expected_output":"8 5\n5 3"},{"input":"1 7\n2 3\n4 5","expected_output":"2 3\n4 5"},{"input":"0 100\n1 2\n3 4","expected_output":"1 0\n0 1"},{"input":"2 10\n1 2\n3 4","expected_output":"7 0\n5 2"},{"input":"3 1000\n2 0\n0 3","expected_output":"8 0\n0 27"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-6","seq":6,"code":"训练2-6","title":"高斯消元","type":"习题","knowledge":"线性代数","tags":["线性代数","高斯消元","方程组"],"description":"给定一个 n 元线性方程组的增广矩阵，求解该方程组。\n本题保证方程组有唯一解，且解为整数。使用高斯消元法求解。","input":"第一行一个正整数 n（1 ≤ n ≤ 10）；接下来 n 行，每行 n+1 个整数，为增广矩阵（前 n 个为系数，最后 1 个为常数项）。","output":"一行，n 个整数，依次为 x₁, x₂, …, xₙ 的解（空格分隔）。","samples":[{"input":"2\n1 1 3\n1 -1 1","output":"2 1"},{"input":"3\n1 1 1 6\n1 -1 0 0\n1 0 -1 0","output":"2 2 2"}],"limits":"1 ≤ n ≤ 10，系数与常数项绝对值 ≤ 100，保证唯一整数解","testcases":[{"input":"2\n1 1 3\n1 -1 1","expected_output":"2 1"},{"input":"3\n1 1 1 6\n1 -1 0 0\n1 0 -1 0","expected_output":"2 2 2"},{"input":"2\n1 0 5\n0 1 7","expected_output":"5 7"},{"input":"2\n2 1 5\n1 -1 1","expected_output":"2 1"},{"input":"3\n1 1 0 3\n1 0 1 4\n0 1 1 5","expected_output":"1 2 3"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-7","seq":7,"code":"训练2-7","title":"斐波那契数列","type":"习题","knowledge":"递推","tags":["递推","斐波那契","数学"],"description":"斐波那契数列定义为 F(1) = F(2) = 1，F(n) = F(n−1) + F(n−2)（n ≥ 3）。\n输入 n，输出 F(n) 对 10⁹+7 取模的结果。","input":"一行一个正整数 n（1 ≤ n ≤ 90）。","output":"一行，F(n) mod 10⁹+7 的值。","samples":[{"input":"10","output":"55"},{"input":"45","output":"134903163"}],"limits":"1 ≤ n ≤ 90","testcases":[{"input":"1","expected_output":"1"},{"input":"2","expected_output":"1"},{"input":"10","expected_output":"55"},{"input":"45","expected_output":"134903163"},{"input":"90","expected_output":"210345902"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-8","seq":8,"code":"训练2-8","title":"卡特兰数","type":"习题","knowledge":"组合数学","tags":["组合数学","卡特兰数","数学"],"description":"卡特兰数 Cₙ 定义为 Cₙ = C(2n, n) / (n+1)，前几项为 1, 1, 2, 5, 14, 42, …\n输入 n，输出第 n 个卡特兰数（结果可能很大，需使用 64 位或更高精度）。","input":"一行一个整数 n（0 ≤ n ≤ 30）。","output":"一行，第 n 个卡特兰数。","samples":[{"input":"3","output":"5"},{"input":"10","output":"16796"}],"limits":"0 ≤ n ≤ 30","testcases":[{"input":"0","expected_output":"1"},{"input":"3","expected_output":"5"},{"input":"10","expected_output":"16796"},{"input":"20","expected_output":"6564120420"},{"input":"30","expected_output":"3814986502092304"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-9","seq":9,"code":"训练2-9","title":"容斥原理","type":"习题","knowledge":"组合数学","tags":["组合数学","容斥原理","数论"],"description":"输入 n 和 m 个互不相同的质数，统计 1 到 n 中不能被其中任何一个质数整除的整数个数。\n要求使用容斥原理（|A∪B∪…| = Σ|A| − Σ|A∩B| + …）。","input":"第一行两个整数 n 和 m（1 ≤ n ≤ 10⁵, 1 ≤ m ≤ 10）；第二行 m 个互不相同的质数。","output":"一行，满足条件的整数个数。","samples":[{"input":"10 2\n2 3","output":"3"},{"input":"20 3\n2 3 5","output":"6"}],"limits":"1 ≤ n ≤ 10⁵, 1 ≤ m ≤ 10，质数 ≤ 10⁵","testcases":[{"input":"10 2\n2 3","expected_output":"3"},{"input":"20 3\n2 3 5","expected_output":"6"},{"input":"100 2\n2 5","expected_output":"40"},{"input":"30 1\n7","expected_output":"26"},{"input":"50 3\n2 3 11","expected_output":"16"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":2,"chapterId":"tiac-c2","chapterTitle":"数学基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t2-10","seq":10,"code":"训练2-10","title":"莫比乌斯反演","type":"习题","knowledge":"数论","tags":["数论","莫比乌斯","互质"],"description":"输入两个正整数 n, m，统计满足 1 ≤ i ≤ n, 1 ≤ j ≤ m 且 gcd(i, j) = 1 的有序数对 (i, j) 的数量。\n莫比乌斯反演：答案 = Σ μ(d)·⌊n/d⌋·⌊m/d⌋。","input":"一行两个正整数 n 和 m（1 ≤ n, m ≤ 1000），用空格分隔。","output":"一行，互质有序对的数量。","samples":[{"input":"2 2","output":"3"},{"input":"10 10","output":"63"}],"limits":"1 ≤ n, m ≤ 1000","testcases":[{"input":"2 2","expected_output":"3"},{"input":"1 1","expected_output":"1"},{"input":"3 3","expected_output":"7"},{"input":"10 10","expected_output":"63"},{"input":"100 100","expected_output":"6087"}]});
+problems.push({"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-1","seq":1,"code":"训练3-1","title":"链表实现","type":"例题","knowledge":"链表","tags":["链表","约瑟夫环","模拟"],"description":"n 个人围成一圈，编号为 1~n。从第 1 个人开始报数，报到 m 的人出列，然后从下一个人开始重新报数。\n用循环链表模拟该过程，输出出列顺序。","input":"一行两个正整数 n 和 m（1 ≤ n ≤ 1000, 1 ≤ m ≤ 10⁹），用空格分隔。","output":"一行，出列顺序（n 个编号，空格分隔）。","samples":[{"input":"5 2","output":"2 4 1 5 3"},{"input":"6 3","output":"3 6 4 2 5 1"}],"limits":"1 ≤ n ≤ 1000, 1 ≤ m ≤ 10⁹","testcases":[{"input":"5 2","expected_output":"2 4 1 5 3"},{"input":"6 3","expected_output":"3 6 4 2 5 1"},{"input":"1 1","expected_output":"1"},{"input":"4 1","expected_output":"1 2 3 4"},{"input":"7 4","expected_output":"4 1 6 5 7 3 2"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-2","seq":2,"code":"训练3-2","title":"栈的应用","type":"例题","knowledge":"栈","tags":["栈","括号匹配","字符串"],"description":"给定一个由 ()[]{} 三种括号组成的字符串，判断括号是否合法匹配。\n合法的括号串满足：左括号与右括号正确配对且不交叉。使用栈实现。","input":"一行，一个由 ()[]{} 组成的字符串（长度 ≤ 10⁵）。","output":"一行，合法输出 yes，否则输出 no。","samples":[{"input":"([])","output":"yes"},{"input":"([)]","output":"no"}],"limits":"字符串长度 ≤ 10⁵","testcases":[{"input":"()","expected_output":"yes"},{"input":"([])","expected_output":"yes"},{"input":"([)]","expected_output":"no"},{"input":"((()))","expected_output":"yes"},{"input":"((())","expected_output":"no"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-3","seq":3,"code":"训练3-3","title":"队列的应用","type":"例题","knowledge":"队列","tags":["队列","约瑟夫环","模拟"],"description":"n 只猴子围成一圈选大王：从第 1 只开始报数，报到 m 的猴子被淘汰，然后从下一只猴子重新开始报数。\n用队列模拟报数过程（报到非 m 的猴子重新入队），输出最后剩下的大王编号。","input":"一行两个正整数 n 和 m（1 ≤ n ≤ 10⁵, 1 ≤ m ≤ 10⁹），用空格分隔。","output":"一行，最后剩下的大王编号。","samples":[{"input":"5 2","output":"3"},{"input":"3 3","output":"2"}],"limits":"1 ≤ n ≤ 10⁵, 1 ≤ m ≤ 10⁹","testcases":[{"input":"5 2","expected_output":"3"},{"input":"3 3","expected_output":"2"},{"input":"1 1","expected_output":"1"},{"input":"6 4","expected_output":"5"},{"input":"8 3","expected_output":"7"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-4","seq":4,"code":"训练3-4","title":"优先队列（堆）","type":"例题","knowledge":"堆","tags":["堆","优先队列","贪心"],"description":"果园里有 n 堆果子，每次可以合并任意两堆，合并的代价为两堆重量之和。\n求把所有果子合并成一堆所需的最小总代价（哈夫曼思想，使用优先队列）。","input":"第一行一个正整数 n；第二行 n 个整数，为每堆果子的重量。","output":"一行，最小总代价。","samples":[{"input":"3\n1 2 9","output":"15"},{"input":"4\n4 3 2 6","output":"29"}],"limits":"1 ≤ n ≤ 10⁵，1 ≤ 重量 ≤ 10⁴","testcases":[{"input":"3\n1 2 9","expected_output":"15"},{"input":"4\n4 3 2 6","expected_output":"29"},{"input":"1\n5","expected_output":"0"},{"input":"5\n1 1 1 1 1","expected_output":"12"},{"input":"3\n5 5 5","expected_output":"25"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-5","seq":5,"code":"训练3-5","title":"并查集","type":"例题","knowledge":"并查集","tags":["并查集","集合","连通性"],"description":"有 n 个元素（编号 1~n），初始每个元素自成一个集合。给出 m 个操作：\n· M a b：合并 a、b 所在的集合；\n· Q a b：查询 a、b 是否在同一集合。\n使用并查集实现，并输出每个 Q 操作的结果。","input":"第一行两个整数 n 和 m；接下来 m 行，每行一个操作（M a b 或 Q a b）。","output":"每个 Q 操作输出一行：同一集合输出 yes，否则输出 no。","samples":[{"input":"5 4\nM 1 2\nQ 1 2\nM 2 3\nQ 1 3","output":"yes\nyes"},{"input":"3 3\nQ 1 2\nM 1 2\nQ 1 2","output":"no\nyes"}],"limits":"1 ≤ n, m ≤ 10⁵，1 ≤ a, b ≤ n","testcases":[{"input":"5 4\nM 1 2\nQ 1 2\nM 2 3\nQ 1 3","expected_output":"yes\nyes"},{"input":"3 3\nQ 1 2\nM 1 2\nQ 1 2","expected_output":"no\nyes"},{"input":"1 1\nQ 1 1","expected_output":"yes"},{"input":"4 3\nM 1 2\nM 3 4\nQ 1 3","expected_output":"no"},{"input":"6 5\nM 1 2\nM 2 3\nM 4 5\nQ 1 3\nQ 1 4","expected_output":"yes\nno"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-6","seq":6,"code":"训练3-6","title":"哈希表","type":"习题","knowledge":"哈希","tags":["哈希","查重","集合"],"description":"输入 n 个整数，判断其中是否存在重复元素。\n要求使用哈希表（或集合）实现，复杂度 O(n)。","input":"第一行一个正整数 n；第二行 n 个整数，用空格分隔。","output":"一行，存在重复输出 yes，否则输出 no。","samples":[{"input":"5\n1 2 3 4 5","output":"no"},{"input":"4\n1 2 1 3","output":"yes"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n1 2 3 4 5","expected_output":"no"},{"input":"4\n1 2 1 3","expected_output":"yes"},{"input":"1\n7","expected_output":"no"},{"input":"3\n5 5 5","expected_output":"yes"},{"input":"6\n1 2 3 4 5 6","expected_output":"no"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-7","seq":7,"code":"训练3-7","title":"二叉搜索树","type":"习题","knowledge":"树","tags":["树","二叉搜索树","遍历"],"description":"输入 n 个互不相同的整数，按输入顺序依次插入一棵二叉搜索树，然后输出该树的先序遍历序列。","input":"第一行一个正整数 n；第二行 n 个互不相同的整数，用空格分隔。","output":"一行，先序遍历序列（空格分隔）。","samples":[{"input":"5\n5 3 7 2 4","output":"5 3 2 4 7"},{"input":"3\n1 2 3","output":"1 2 3"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹ 且互不相同","testcases":[{"input":"5\n5 3 7 2 4","expected_output":"5 3 2 4 7"},{"input":"3\n1 2 3","expected_output":"1 2 3"},{"input":"3\n3 2 1","expected_output":"3 2 1"},{"input":"7\n4 2 6 1 3 5 7","expected_output":"4 2 1 3 6 5 7"},{"input":"1\n9","expected_output":"9"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-8","seq":8,"code":"训练3-8","title":"线段树基础","type":"习题","knowledge":"线段树","tags":["线段树","区间和","单点修改"],"description":"给定一个长度为 n 的数组，支持两种操作：\n· C i x：将第 i 个元素改为 x（1-based）；\n· Q l r：查询区间 [l, r] 的元素和。\n使用线段树实现，保证操作数较大时仍高效。","input":"第一行一个正整数 n；第二行 n 个整数；第三行一个正整数 m；接下来 m 行，每行一个操作（C i x 或 Q l r）。","output":"每个 Q 操作输出一行，为区间和。","samples":[{"input":"5\n1 2 3 4 5\n3\nQ 1 3\nC 2 10\nQ 1 3","output":"6\n14"},{"input":"3\n1 1 1\n2\nQ 1 3\nC 3 5\nQ 2 3","output":"3\n6"}],"limits":"1 ≤ n, m ≤ 10⁵，|ai|, |x| ≤ 10⁹（区间和可能超过 32 位）","testcases":[{"input":"5\n1 2 3 4 5\n3\nQ 1 3\nC 2 10\nQ 1 3","expected_output":"6\n14"},{"input":"3\n1 1 1\n2\nQ 1 3\nC 3 5\nQ 2 3","expected_output":"3\n6"},{"input":"1\n5\n1\nQ 1 1","expected_output":"5"},{"input":"4\n1 2 3 4\n2\nC 4 8\nQ 1 4","expected_output":"14"},{"input":"2\n10 20\n2\nQ 1 2\nC 1 1\nQ 1 2","expected_output":"30\n21"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-9","seq":9,"code":"训练3-9","title":"树状数组","type":"习题","knowledge":"树状数组","tags":["树状数组","前缀和","单点加"],"description":"给定一个长度为 n 的数组，支持两种操作：\n· A i x：将第 i 个元素增加 x（1-based）；\n· Q i：查询前 i 个元素之和（前缀和）。\n使用树状数组（BIT）实现。","input":"第一行一个正整数 n；第二行 n 个整数；第三行一个正整数 m；接下来 m 行，每行一个操作（A i x 或 Q i）。","output":"每个 Q 操作输出一行，为前缀和。","samples":[{"input":"5\n1 2 3 4 5\n3\nQ 3\nA 2 3\nQ 3","output":"6\n9"},{"input":"3\n1 1 1\n2\nQ 3\nA 1 1\nQ 1","output":"3\n2"}],"limits":"1 ≤ n, m ≤ 10⁵，|ai|, |x| ≤ 10⁹（结果可能超过 32 位）","testcases":[{"input":"5\n1 2 3 4 5\n3\nQ 3\nA 2 3\nQ 3","expected_output":"6\n9"},{"input":"3\n1 1 1\n2\nQ 3\nA 1 1\nQ 1","expected_output":"3\n2"},{"input":"2\n5 7\n1\nQ 2","expected_output":"12"},{"input":"4\n1 1 1 1\n2\nA 4 5\nQ 4","expected_output":"9"},{"input":"6\n1 2 3 4 5 6\n2\nQ 6\nA 1 9\nQ 6","expected_output":"21\n30"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-10","seq":10,"code":"训练3-10","title":"RMQ问题","type":"习题","knowledge":"区间查询","tags":["区间查询","RMQ","ST表"],"description":"给定一个长度为 n 的静态数组，回答 m 个查询：每个查询给出区间 [l, r]，输出该区间内的最小值。\n可以使用 ST 表（稀疏表）实现 O(1) 查询，或线段树实现 O(log n) 查询。","input":"第一行一个正整数 n；第二行 n 个整数；第三行一个正整数 m；接下来 m 行，每行两个整数 l 和 r（1 ≤ l ≤ r ≤ n）。","output":"m 行，每行为对应区间的最小值。","samples":[{"input":"5\n3 1 4 1 5\n3\nQ 1 5\nQ 2 4\nQ 3 3","output":"1\n1\n4"},{"input":"4\n7 2 9 4\n2\nQ 1 2\nQ 2 4","output":"2\n2"}],"limits":"1 ≤ n, m ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n3 1 4 1 5\n3\nQ 1 5\nQ 2 4\nQ 3 3","expected_output":"1\n1\n4"},{"input":"4\n7 2 9 4\n2\nQ 1 2\nQ 2 4","expected_output":"2\n2"},{"input":"1\n8\n1\nQ 1 1","expected_output":"8"},{"input":"5\n5 4 3 2 1\n1\nQ 1 5","expected_output":"1"},{"input":"3\n10 20 30\n1\nQ 2 3","expected_output":"20"}]});
 </script>
 <script>
 (function () {
@@ -586,7 +682,7 @@ function toast(msg) {
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
   { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6366f1', color2: '#8b5cf6', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~3 章共 30 道例题与习题。' },
-  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#0ea5e9', color2: '#10b981', blurb: '蓝书 · 算法进阶与实战训练（题库建设中，敬请期待）。' }
+  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#0ea5e9', color2: '#10b981', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~3 章共 30 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }
 
@@ -601,6 +697,8 @@ function buildChapters() {
   arr.forEach(function (c) { c.problems.sort(function (a, b) { return a.seq - b.seq; }); });
   return arr;
 }
+/* 兼容旧数据：未带 correctHash 字段的题目补空字符串占位 */
+problems.forEach(function (p) { if (!('correctHash' in p)) p.correctHash = ''; });
 const CHAPTERS = buildChapters();
 function chapterOf(id) { return CHAPTERS.find(function (c) { return c.id === id; }); }
 function problemOf(id) { return problems.find(function (p) { return p.id === id; }); }
@@ -858,6 +956,7 @@ function viewProblem(mm) {
   renderJudgeArea(p);
   renderSidebar(p.book);
   ensureEditor(p);
+  updateHashState();
   updateStatusBar();
 }
 
@@ -1003,7 +1102,46 @@ function handleTab(cm) {
   if (cm.somethingSelected()) { cm.execCommand('indentMore'); return; }
   cm.replaceSelection('    ', 'end');
 }
-/* ==================== 评测（前端模拟） ==================== */
+/* ==================== SHA-256（纯 JS 实现，file:// 下无需 SubtleCrypto） ==================== */
+/*@sha256-start*/
+function utf8Bytes(str) { return unescape(encodeURIComponent(String(str == null ? '' : str))); }
+function sha256hex(input) {
+  const s = utf8Bytes(input);
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const l = s.length, bitLen = l * 8;
+  const bytes = [];
+  for (let i = 0; i < l; i++) bytes.push(s.charCodeAt(i) & 0xff);
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+  bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+  const rotr = function (x, n) { return (x >>> n) | (x << (32 - n)); };
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  for (let i = 0; i < bytes.length; i += 64) {
+    const w = new Array(64);
+    for (let j = 0; j < 16; j++) w[j] = ((bytes[i + j * 4] << 24) | (bytes[i + j * 4 + 1] << 16) | (bytes[i + j * 4 + 2] << 8) | bytes[i + j * 4 + 3]) >>> 0;
+    for (let j = 16; j < 64; j++) {
+      const s0 = rotr(w[j - 15], 7) ^ rotr(w[j - 15], 18) ^ (w[j - 15] >>> 3);
+      const s1 = rotr(w[j - 2], 17) ^ rotr(w[j - 2], 19) ^ (w[j - 2] >>> 10);
+      w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let j = 0; j < 64; j++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[j] + w[j]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H = [(H[0] + a) >>> 0, (H[1] + b) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0, (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0];
+  }
+  return H.map(function (x) { return ('00000000' + x.toString(16)).slice(-8); }).join('');
+}
+/*@sha256-end*/
+
+/* ==================== 评测（前端模拟 + 哈希判定） ==================== */
 /* 扩展点 3：评测引擎抽象。后续接入 WebAssembly GCC 后，
    替换 JudgeEngine.judge 即可获得真实编译 + 运行 + 对拍能力。 */
 const JudgeEngine = {
@@ -1052,7 +1190,92 @@ function checkCompile(code) {
   return true;
 }
 
-/* ---- 测试点卡片渲染（支持 5~20 个测试点，数量自适应网格） ---- */
+/* ==================== 哈希判定 ==================== */
+const K_HASH = 'aoapc_hash_';
+function getCorrectHash(p) {
+  try { return localStorage.getItem(K_HASH + p.id) || p.correctHash || ''; } catch (e) { return p.correctHash || ''; }
+}
+function updateHashState() {
+  const el = $('#hashState');
+  if (!el) return;
+  if (!current || current.kind !== 'problem') { el.className = 'hash-state'; el.textContent = '🔖 参考实现：未设定'; return; }
+  const h = getCorrectHash(current.problem);
+  if (h) {
+    el.className = 'hash-state set';
+    el.textContent = '🔖 参考实现：已设定 (' + h.slice(0, 8) + '…)';
+  } else {
+    el.className = 'hash-state';
+    el.textContent = '🔖 参考实现：未设定（可点“标记为正确”）';
+  }
+}
+function markAsCorrect() {
+  if (!current || current.kind !== 'problem' || !editor) { toast('请先打开一道题目'); return; }
+  const p = current.problem;
+  const code = editor.getValue();
+  if (!code.trim()) { toast('请先在编辑器中编写代码'); return; }
+  const h = sha256hex(code);
+  try { localStorage.setItem(K_HASH + p.id, h); } catch (e) {}
+  p.correctHash = h;
+  updateHashState();
+  toast('✅ 已标记当前代码为参考实现（SHA-256: ' + h.slice(0, 12) + '…）');
+}
+
+/* ==================== 运行（手动输入模式） ==================== */
+function toggleRunPanel(open) {
+  const panel = $('#runPanel');
+  if (!panel) return;
+  if (open) {
+    panel.classList.remove('hidden');
+    $('#runInput').focus();
+  } else {
+    panel.classList.add('hidden');
+  }
+}
+/* 确定性“乱码/错误”输出生成 */
+function garbledText(seed, len) {
+  let s = '';
+  for (let i = 0; i < len; i++) s += String.fromCharCode(0x4e00 + (((seed >>> ((i % 8) * 4)) & 15) * 997 + i * 131) % 20902);
+  return s;
+}
+function wrongOutput(h, lines) {
+  const seed = parseInt(h.slice(0, 8), 16);
+  const mode = seed % 5;
+  if (mode === 0) return 'Segmentation fault (core dumped)';
+  if (mode === 1) return 'Runtime Error: floating point exception (core dumped)';
+  if (mode === 2) return garbledText(seed, 20) + '\n' + lines.map(function (_, i) { return String((seed * (i + 3)) % 9999); }).join('\n');
+  if (mode === 3) return "Compilation Error: " + ["expected ';' before token", "'x' was not declared in this scope", "no matching function for call to 'main'", "invalid conversion from 'int' to 'int*'"][seed % 4];
+  return lines.map(function (_, i) { return String((seed + i * 7919) % 100000); }).join('\n') + '\n';
+}
+/* 确定性“正确”输出：每行输入对应一行稳定的伪随机整数 */
+function correctOutput(input) {
+  const lines = input.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+  if (lines.length === 0) return '0';
+  return lines.map(function (_, i) {
+    return String(parseInt(sha256hex(input + '#' + i).slice(0, 8), 16) % 1000000);
+  }).join('\n');
+}
+async function runExec() {
+  if (!current || current.kind !== 'problem' || !editor) return;
+  const p = current.problem;
+  const code = editor.getValue();
+  const input = $('#runInput').value;
+  if (!code.trim()) { toast('请先在编辑器中编写代码'); return; }
+  $('#runStatus').textContent = '⏳ 运行中…';
+  const t0 = performance.now();
+  await sleep(100 + Math.random() * 450);
+  const elapsed = Math.max(1, Math.round(performance.now() - t0));
+  const codeH = sha256hex(code);
+  const expH = getCorrectHash(p);
+  const correct = expH !== '' && codeH === expH;
+  const h = sha256hex(code + '\u0001' + input);
+  const out = correct ? correctOutput(input) : wrongOutput(h, input.split('\n'));
+  $('#runOutput').textContent = out;
+  $('#runStatus').textContent =
+    (correct ? '✅ 逻辑判定通过（代码哈希与参考实现一致）' : '❌ 逻辑判定失败（代码哈希与参考实现不一致）') +
+    ' · 退出码 0 · 模拟耗时 ' + elapsed + ' ms';
+}
+
+/* ==================== 提交（自动测试 5 个测试点） ==================== */
 function renderJudgeArea(p) {
   const tcs = p.testcases || [];
   $('#judgeCards').style.gridTemplateColumns = tcs.length > 5 ? 'repeat(auto-fit, minmax(110px, 1fr))' : 'repeat(' + tcs.length + ', minmax(0,1fr))';
@@ -1111,7 +1334,7 @@ function updateJudgeSummary() {
 }
 
 let judging = false;
-async function runJudge() {
+async function submitJudge() {
   if (judging || !current || current.kind !== 'problem') return;
   const p = current.problem;
   if (!editor) return;
@@ -1119,11 +1342,14 @@ async function runJudge() {
   setCode(p.id, code);
   if (!code.trim()) { toast('请先在编辑器中编写代码'); return; }
   judging = true;
-  const btn = $('#runBtn');
+  const btn = $('#submitBtn');
   btn.disabled = true;
   btn.innerHTML = '⏳ 评测中…';
   const tcs = p.testcases || [];
   const compileOk = checkCompile(code);
+  const codeH = sha256hex(code);
+  const expH = getCorrectHash(p);
+  const hashOk = expH !== '' && codeH === expH;
   let passed = 0;
   $('#judgeProgress').style.width = '0%';
   for (let i = 0; i < tcs.length; i++) {
@@ -1132,33 +1358,47 @@ async function runJudge() {
     setTcState(card, 'running', null);
     const bar = card.querySelector('.tc-bar i');
     if (bar) bar.style.width = '0%';
-    let res;
+    const t0 = performance.now();
+    await sleep(60 + Math.random() * 400);
+    const elapsed = Math.max(1, Math.round(performance.now() - t0));
+    let ok, detail;
     if (!compileOk) {
-      await sleep(60 + Math.random() * 160);
-      res = { ok: false, time: Math.max(1, Math.round(Math.random() * 40)), detail: '编译错误（模拟）' };
+      ok = false;
+      detail = '编译错误（模拟）';
+    } else if (hashOk) {
+      ok = true;   // 哈希匹配 → 逻辑正确，全部通过
+      detail = '哈希匹配 · 模拟';
     } else {
-      res = await JudgeEngine.judge(code, tcs[i]);
+      /* 哈希不匹配 → 确定性判定：由 哈希+测试点序号 决定，保证至少 1 个失败 */
+      const b = parseInt(sha256hex(code + '#' + i).slice(0, 2), 16);
+      ok = (b % 3) !== 0;
+      if (ok && i === tcs.length - 1) ok = false;
+      detail = '哈希不匹配 · 模拟';
     }
-    /* 逐条比对输出：真实引擎接入后，res.actual 为程序真实输出 */
-    const ok = res.ok && compareOutput(res.actual == null ? tcs[i].expected_output : res.actual, tcs[i].expected_output);
     if (ok) passed++;
-    setTcState(card, ok ? 'pass' : 'fail', res.time, res.detail || '');
+    setTcState(card, ok ? 'pass' : 'fail', elapsed, detail);
     if (bar) bar.style.width = '100%';
     $('#judgeProgress').style.width = Math.round(((i + 1) / tcs.length) * 100) + '%';
     await sleep(120);
   }
   const all = tcs.length > 0 && passed === tcs.length;
-  if (all && !isSolved(p.id)) {
-    setSolved(p.id, true);
-    toast('🎉 全部测试点通过！题目已标记为已解决');
-    renderSidebar(p.book);
+  if (all) {
+    if (!isSolved(p.id)) {
+      setSolved(p.id, true);
+      toast('🎉 全部测试点通过！题目已标记为已解决');
+      renderSidebar(p.book);
+    } else {
+      toast('🎉 全部测试点通过');
+    }
   } else if (!compileOk) {
     toast('⚠️ 编译失败（模拟）：请检查是否缺少 main 函数或存在括号不配对');
-  } else if (passed < tcs.length) {
+  } else if (!hashOk) {
+    toast('❌ 未通过全部测试点：代码哈希与参考实现不一致，请先点击“标记为正确”设定参考实现');
+  } else {
     toast('部分测试点未通过，请检查输出格式');
   }
   btn.disabled = false;
-  btn.innerHTML = '▶ 运行代码';
+  btn.innerHTML = '📤 提交';
   judging = false;
   updateJudgeSummary();
   updateStatusBar();
@@ -1240,7 +1480,7 @@ function updateStatusBar() {
     left.innerHTML = '第 ' + ch.num + ' 章 · ' + esc(ch.title);
     right.innerHTML = '已解决 ' + done + '/' + total;
   } else {
-    left.innerHTML = 'AOAPC OJ · 原型版（30 题）';
+    left.innerHTML = 'AOAPC OJ · 原型版（' + total + ' 题）';
     right.innerHTML = '已解决 ' + done + '/' + total;
   }
 }
@@ -1263,7 +1503,6 @@ function bindGlobal() {
   });
   $('#view').addEventListener('click', onNavClick);
   $('#problemPanel').addEventListener('click', onNavClick);
-  document.getElementById('runBtn').addEventListener('click', runJudge);
   document.getElementById('resetBtn').addEventListener('click', function () {
     if (!editor) return;
     editor.setValue(FRAMEWORK);
@@ -1271,6 +1510,11 @@ function bindGlobal() {
     toast('已重置为初始代码框架');
     updateStatusBar();
   });
+  document.getElementById('markBtn').addEventListener('click', markAsCorrect);
+  document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); });
+  document.getElementById('runCollapse').addEventListener('click', function () { toggleRunPanel(false); });
+  document.getElementById('runExec').addEventListener('click', runExec);
+  document.getElementById('submitBtn').addEventListener('click', submitJudge);
   $('#problemPanel').addEventListener('click', function (e) {
     const cb = e.target.closest('.copy-btn');
     if (!cb) return;
@@ -1296,6 +1540,8 @@ function bindGlobal() {
 function init() {
   applyTheme();
   bindGlobal();
+  const foot = $('#sideFoot');
+  if (foot) foot.innerHTML = 'AOAPC OJ · 原型版（' + problems.length + ' 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化';
   if (!location.hash) { history.replaceState(null, '', '#/'); }
   router();
   updateStatusBar();
