@@ -116,6 +116,104 @@ function markAsCorrect() {
   toast('✅ 已标记当前代码为参考实现（SHA-256: ' + h.slice(0, 12) + '…）');
 }
 
+
+/* ==================== 可调节面板（拖拽 + 持久化） ==================== */
+const LAYOUT_KEY = 'aoapc_layout';
+let layout = { sideW: 280, topPct: 45, judgeH: 200, judgeCollapsed: false };
+try { Object.assign(layout, JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}')); } catch (e) {}
+function applyLayout() {
+  const st = document.documentElement.style;
+  st.setProperty('--side-w', layout.sideW + 'px');
+  st.setProperty('--top-pct', layout.topPct + '%');
+  st.setProperty('--judge-h', layout.judgeH + 'px');
+  const jp = $('#judgePanel');
+  if (jp) jp.classList.toggle('collapsed', !!layout.judgeCollapsed);
+  updateJudgeToggleIcon();
+}
+function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) {} }
+function showResizeTip(e, text) {
+  const tip = $('#resizeTip');
+  if (!tip) return;
+  tip.textContent = text;
+  tip.style.left = Math.min(e.clientX + 16, window.innerWidth - 190) + 'px';
+  tip.style.top = Math.max(e.clientY - 36, 4) + 'px';
+  tip.classList.add('show');
+}
+function bindResizeStart(el, onMove, onDone) {
+  if (!el) return;
+  el.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    document.body.classList.add('resizing');
+    const move = function (ev) { onMove(ev); };
+    const up = function () {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      document.body.classList.remove('resizing');
+      const tip = $('#resizeTip');
+      if (tip) tip.classList.remove('show');
+      if (onDone) onDone();
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
+}
+function initResizers() {
+  /* 左侧边栏宽度（180~450px，默认 280） */
+  bindResizeStart($('#sideDivider'), function (ev) {
+    layout.sideW = Math.max(180, Math.min(450, ev.clientX));
+    document.documentElement.style.setProperty('--side-w', layout.sideW + 'px');
+    showResizeTip(ev, '侧栏宽度 ' + layout.sideW + 'px');
+  }, saveLayout);
+  /* 描述区 / 编辑区上下占比（20%~80%，默认 45%） */
+  bindResizeStart($('#vDivider'), function (ev) {
+    const panel = $('#problemPanel');
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const pct = Math.max(20, Math.min(80, (ev.clientY - rect.top) / rect.height * 100));
+    layout.topPct = Math.round(pct);
+    document.documentElement.style.setProperty('--top-pct', layout.topPct + '%');
+    showResizeTip(ev, '描述区 ' + layout.topPct + '% · 编辑区 ' + (100 - layout.topPct) + '%');
+  }, saveLayout);
+  /* 评测区高度（100~400px，默认 200；拖拽条在评测区上方，向上拖为增高） */
+  const jd = $('#judgeDrag');
+  if (jd) {
+    jd.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      const startY = e.clientY, startH = layout.judgeH;
+      document.body.classList.add('resizing');
+      const move = function (ev) {
+        const h = Math.max(100, Math.min(400, startH + (startY - ev.clientY)));
+        layout.judgeH = Math.round(h);
+        document.documentElement.style.setProperty('--judge-h', layout.judgeH + 'px');
+        showResizeTip(ev, '评测区高度 ' + layout.judgeH + 'px');
+      };
+      const up = function () {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        document.body.classList.remove('resizing');
+        const tip = $('#resizeTip');
+        if (tip) tip.classList.remove('show');
+        saveLayout();
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  }
+}
+function toggleJudge(collapsed) {
+  layout.judgeCollapsed = collapsed;
+  const jp = $('#judgePanel');
+  if (jp) jp.classList.toggle('collapsed', collapsed);
+  updateJudgeToggleIcon();
+  saveLayout();
+}
+function updateJudgeToggleIcon() {
+  const b = $('#judgeToggle');
+  if (!b) return;
+  b.textContent = layout.judgeCollapsed ? '▲' : '▼';
+  b.title = layout.judgeCollapsed ? '展开评测区' : '折叠评测区';
+}
+
 /* ==================== 运行（手动输入模式） ==================== */
 function toggleRunPanel(open) {
   const panel = $('#runPanel');
@@ -241,6 +339,7 @@ async function submitJudge() {
   const btn = $('#submitBtn');
   btn.disabled = true;
   btn.innerHTML = '⏳ 评测中…';
+  if (layout.judgeCollapsed) toggleJudge(false);
   const tcs = p.testcases || [];
   const compileOk = checkCompile(code);
   const codeH = sha256hex(code);
@@ -407,7 +506,7 @@ function bindGlobal() {
     updateStatusBar();
   });
   document.getElementById('markBtn').addEventListener('click', markAsCorrect);
-  document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); });
+  document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); if (layout.judgeCollapsed) toggleJudge(false); });
   document.getElementById('runCollapse').addEventListener('click', function () { toggleRunPanel(false); });
   document.getElementById('runExec').addEventListener('click', runExec);
   document.getElementById('submitBtn').addEventListener('click', submitJudge);
@@ -426,6 +525,8 @@ function bindGlobal() {
   });
   bindSearch();
   bindManualCompare();
+  initResizers();
+  document.getElementById('judgeToggle').addEventListener('click', function () { toggleJudge(!layout.judgeCollapsed); });
   if (typeof CodeMirror !== 'undefined') {
     CodeMirror.commands.autocomplete = function (cm) { cm.showHint({ hint: cxxHint }); };
   }
@@ -435,6 +536,7 @@ function bindGlobal() {
 
 function init() {
   applyTheme();
+  applyLayout();
   bindGlobal();
   const foot = $('#sideFoot');
   if (foot) foot.innerHTML = 'AOAPC OJ · 原型版（' + problems.length + ' 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化';

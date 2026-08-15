@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
@@ -17,36 +16,109 @@
 <style>
 /* ==================== 主题变量 ==================== */
 :root {
-  --bg: #f1f5f9;
-  --card: rgba(255, 255, 255, 0.66);
+  --bg: #0a1628;
+  --card: rgba(26, 42, 74, 0.72);
+  --card-solid: #1a2a4a;
+  --topbar-bg: linear-gradient(90deg, rgba(13, 31, 60, 0.94), rgba(18, 41, 74, 0.9));
+  --text: #e8d5a3;
+  --text-2: #a8b5c0;
+  --text-3: #5c6f8f;
+  --border: #2a3a5a;
+  --primary: #c9a84c;
+  --primary-2: #dbb95c;
+  --success: #2d7d46;
+  --danger: #c0392b;
+  --warn: #c9a84c;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --code-bg: #0a1628;
+  --code-text: #e8d5a3;
+  --tint: rgba(201, 168, 76, 0.13);
+  --tint-strong: rgba(201, 168, 76, 0.24);
+  --aurora-gold: rgba(201, 168, 76, 0.5);
+  --aurora-green: rgba(45, 125, 70, 0.55);
+  --side-w: 280px;
+  --top-pct: 45%;
+  --judge-h: 200px;
+}
+[data-theme="light"] {
+  --bg: #eef2f8;
+  --card: rgba(255, 255, 255, 0.8);
   --card-solid: #ffffff;
-  --topbar-bg: rgba(255, 255, 255, 0.75);
-  --text: #0f172a;
-  --text-2: #475569;
-  --text-3: #94a3b8;
-  --border: rgba(15, 23, 42, 0.09);
-  --primary: #6366f1;
-  --primary-2: #8b5cf6;
-  --success: #10b981;
-  --danger: #ef4444;
-  --warn: #f59e0b;
-  --shadow: 0 8px 30px rgba(15, 23, 42, 0.09);
-  --code-bg: #0f172a;
-  --code-text: #e2e8f0;
+  --topbar-bg: linear-gradient(90deg, rgba(255, 255, 255, 0.94), rgba(240, 244, 250, 0.9));
+  --text: #17243c;
+  --text-2: #4a5a75;
+  --text-3: #8a98ad;
+  --border: #c8d2e2;
+  --primary: #a8842e;
+  --primary-2: #b8943a;
+  --success: #2d7d46;
+  --danger: #c0392b;
+  --warn: #b8860b;
+  --shadow: 0 8px 30px rgba(20, 40, 80, 0.14);
+  --code-bg: #0a1628;
+  --code-text: #e8d5a3;
+  --tint: rgba(168, 132, 46, 0.12);
+  --tint-strong: rgba(168, 132, 46, 0.22);
+  --aurora-gold: rgba(168, 132, 46, 0.32);
+  --aurora-green: rgba(45, 125, 70, 0.28);
+  --side-w: 280px;
+  --top-pct: 45%;
+  --judge-h: 200px;
 }
-[data-theme="dark"] {
-  --bg: #0f172a;
-  --card: rgba(30, 41, 59, 0.6);
-  --card-solid: #1e293b;
-  --topbar-bg: rgba(15, 23, 42, 0.75);
-  --text: #e2e8f0;
-  --text-2: #94a3b8;
-  --text-3: #64748b;
-  --border: rgba(148, 163, 184, 0.15);
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.38);
-  --code-bg: #0b1120;
-  --code-text: #e2e8f0;
+/* ==================== 动态极光背景 ==================== */
+#aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
+.blob { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
+.b1 { width: 46vw; height: 46vw; left: -10vw; top: -8vh; background: radial-gradient(circle, var(--aurora-gold), transparent 70%); opacity: .45; animation: drift1 26s ease-in-out infinite alternate; }
+.b2 { width: 40vw; height: 40vw; right: -8vw; top: 14vh; background: radial-gradient(circle, var(--aurora-green), transparent 70%); opacity: .5; animation: drift2 32s ease-in-out infinite alternate; }
+.b3 { width: 36vw; height: 36vw; left: 34vw; bottom: -12vw; background: radial-gradient(circle, var(--aurora-green), transparent 72%); opacity: .38; animation: drift3 38s ease-in-out infinite alternate; }
+@keyframes drift1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(12vw, 10vh) scale(1.15); } }
+@keyframes drift2 { from { transform: translate(0, 0) scale(1); } to { transform: translate(-10vw, 14vh) scale(1.1); } }
+@keyframes drift3 { from { transform: translate(0, 0) scale(1); } to { transform: translate(10vw, -8vh) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
+/* ==================== 可拖拽分隔条 ==================== */
+#sideDivider { grid-area: sd; position: relative; cursor: col-resize; z-index: 5; }
+#sideDivider::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--border); transition: background .2s; }
+#vDivider { position: relative; cursor: row-resize; }
+#vDivider::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--border); transition: background .2s; }
+#judgeDrag { position: relative; cursor: row-resize; flex: 0 0 auto; }
+#judgeDrag::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--border); transition: background .2s; }
+#sideDivider:hover::after, #vDivider:hover::after, #judgeDrag:hover::after,
+body.resizing #sideDivider::after, body.resizing #vDivider::after, body.resizing #judgeDrag::after { background: var(--primary); }
+body.resizing { cursor: grabbing; user-select: none; }
+body.resizing #judgePanel { transition: none; }
+#resizeTip {
+  position: fixed; z-index: 500; pointer-events: none;
+  background: #101a2e; color: #e8d5a3;
+  border: 1px solid var(--primary);
+  padding: 4px 11px; border-radius: 8px;
+  font-size: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  opacity: 0; transition: opacity .15s;
 }
+#resizeTip.show { opacity: 1; }
+/* 评测区：固定高度可拖拽 + 可折叠 */
+#judgePanel { flex: 0 0 auto; height: var(--judge-h, 200px); display: flex; flex-direction: column; gap: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); padding: 10px 13px; transition: height .2s ease; }
+#judgePanel.collapsed { height: 38px; overflow: hidden; }
+#judgePanel.collapsed #judgeBody { display: none; }
+#judgeBody { flex: 1; min-height: 0; overflow: auto; }
+#judgeToggle { flex: none; }
+/* ==================== CodeMirror 定制深色主题（aoapc-dark） ==================== */
+.cm-s-aoapc-dark.CodeMirror { background: #0a1628; color: #e8d5a3; }
+.cm-s-aoapc-dark .CodeMirror-gutters { background: #0d1f3c; border-right: 1px solid #2a3a5a; }
+.cm-s-aoapc-dark .CodeMirror-linenumber { color: #4d607f; }
+.cm-s-aoapc-dark .CodeMirror-cursor { border-left: 2px solid #c9a84c; }
+.cm-s-aoapc-dark .CodeMirror-selected { background: rgba(201, 168, 76, 0.2); }
+.cm-s-aoapc-dark .CodeMirror-line::selection, .cm-s-aoapc-dark .CodeMirror-line > span::selection, .cm-s-aoapc-dark .CodeMirror-line > span > span::selection { background: rgba(201, 168, 76, 0.2); }
+.cm-s-aoapc-dark .CodeMirror-activeline-background { background: rgba(26, 42, 74, 0.65); }
+.cm-s-aoapc-dark .CodeMirror-matchingbracket { color: #dbb95c !important; outline: 1px solid rgba(201, 168, 76, 0.55); }
+.cm-s-aoapc-dark span.cm-keyword { color: #dbb95c; }
+.cm-s-aoapc-dark span.cm-number { color: #7fb069; }
+.cm-s-aoapc-dark span.cm-string { color: #8fbf6a; }
+.cm-s-aoapc-dark span.cm-comment { color: #5c6f8f; font-style: italic; }
+.cm-s-aoapc-dark span.cm-type, .cm-s-aoapc-dark span.cm-builtin { color: #c9a84c; }
+.cm-s-aoapc-dark span.cm-variable, .cm-s-aoapc-dark span.cm-def { color: #e8d5a3; }
+.cm-s-aoapc-dark span.cm-operator { color: #a8b5c0; }
+.cm-s-aoapc-dark span.cm-atom { color: #d4a94c; }
+.CodeMirror-hint-active { background: var(--primary) !important; color: #101a2e !important; }
 /* ==================== 基础 ==================== */
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -55,16 +127,11 @@ body {
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   font-size: 14px;
   color: var(--text);
-  background:
-    radial-gradient(1100px 700px at 8% -8%, rgba(99, 102, 241, 0.2), transparent 60%),
-    radial-gradient(900px 600px at 108% 8%, rgba(14, 165, 233, 0.16), transparent 55%),
-    radial-gradient(800px 600px at 50% 120%, rgba(139, 92, 246, 0.13), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   display: grid;
   grid-template-rows: 56px minmax(0, 1fr) 30px;
-  grid-template-columns: 280px minmax(0, 1fr);
-  grid-template-areas: "top top" "side main" "status status";
+  grid-template-columns: var(--side-w, 280px) 4px minmax(0, 1fr);
+  grid-template-areas: "top top top" "side sd main" "status status status";
   transition: color .25s, background .25s;
 }
 a { color: inherit; }
@@ -111,7 +178,7 @@ a { color: inherit; }
   color: #fff;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 15px;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 4px 12px rgba(201, 168, 76, 0.35);
 }
 .search-wrap { position: relative; flex: 1; max-width: 420px; min-width: 160px; }
 #globalSearch {
@@ -125,7 +192,7 @@ a { color: inherit; }
   font-size: 13px;
   transition: box-shadow .2s, border-color .2s;
 }
-#globalSearch:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18); }
+#globalSearch:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18); }
 #searchDropdown {
   position: absolute;
   top: calc(100% + 8px); left: 0; right: 0;
@@ -144,7 +211,7 @@ a { color: inherit; }
   text-decoration: none; color: var(--text);
   font-size: 13px;
 }
-.s-item:hover { background: rgba(99, 102, 241, 0.09); }
+.s-item:hover { background: rgba(201, 168, 76, 0.09); }
 .s-code { color: var(--primary); font-weight: 700; white-space: nowrap; }
 .s-empty { padding: 12px 14px; color: var(--text-3); font-size: 13px; }
 .top-actions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
@@ -196,7 +263,7 @@ a { color: inherit; }
   font-weight: 600;
   font-size: 13.5px;
 }
-.side-home:hover { background: rgba(99, 102, 241, 0.1); }
+.side-home:hover { background: rgba(201, 168, 76, 0.1); }
 #sideChapters { display: flex; flex-direction: column; gap: 4px; }
 .side-ch {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -208,8 +275,8 @@ a { color: inherit; }
   border: 1px solid transparent;
   transition: background .15s, color .15s;
 }
-.side-ch:hover { background: rgba(99, 102, 241, 0.08); color: var(--text); }
-.side-ch.active { background: rgba(99, 102, 241, 0.13); color: var(--primary); border-color: rgba(99, 102, 241, 0.28); font-weight: 600; }
+.side-ch:hover { background: rgba(201, 168, 76, 0.08); color: var(--text); }
+.side-ch.active { background: rgba(201, 168, 76, 0.13); color: var(--primary); border-color: rgba(201, 168, 76, 0.28); font-weight: 600; }
 .side-ch em { font-style: normal; font-size: 11px; color: var(--text-3); white-space: nowrap; }
 .side-ch.active em { color: var(--primary); }
 .side-foot {
@@ -272,8 +339,8 @@ a { color: inherit; }
   font-family: inherit;
 }
 .btn:hover { transform: translateY(-1px); }
-.btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35); }
-.btn.primary:hover { box-shadow: 0 8px 22px rgba(99, 102, 241, 0.45); }
+.btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 6px 16px rgba(201, 168, 76, 0.35); }
+.btn.primary:hover { box-shadow: 0 8px 22px rgba(201, 168, 76, 0.45); }
 .btn.ghost { background: var(--card-solid); border: 1px solid var(--border); color: var(--text-2); }
 .btn.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
 .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
@@ -305,8 +372,8 @@ a { color: inherit; }
 }
 .know-panel.open { display: block; }
 .know-panel label { display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--text-2); }
-.know-panel label:hover { background: rgba(99, 102, 241, 0.07); }
-.know-clear { margin-top: 6px; width: 100%; border: none; background: rgba(239, 68, 68, 0.1); color: var(--danger); padding: 6px; border-radius: 7px; cursor: pointer; font-size: 12px; }
+.know-panel label:hover { background: rgba(201, 168, 76, 0.07); }
+.know-clear { margin-top: 6px; width: 100%; border: none; background: rgba(192, 57, 43, 0.1); color: var(--danger); padding: 6px; border-radius: 7px; cursor: pointer; font-size: 12px; }
 .p-list { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
 .p-row {
   display: flex; align-items: center; gap: 14px;
@@ -315,20 +382,19 @@ a { color: inherit; }
   border-radius: 12px;
   transition: background .15s, transform .12s;
 }
-.p-row:hover { background: rgba(99, 102, 241, 0.07); transform: translateX(3px); }
+.p-row:hover { background: rgba(201, 168, 76, 0.07); transform: translateX(3px); }
 .p-status { font-size: 16px; width: 24px; text-align: center; flex: none; }
 .p-code { font-weight: 700; font-size: 12.5px; padding: 3px 9px; border-radius: 7px; white-space: nowrap; flex: none; }
-.p-code.ex { background: rgba(99, 102, 241, 0.15); color: var(--primary); }
-.p-code.hw { background: rgba(16, 185, 129, 0.14); color: var(--success); }
+.p-code.ex { background: rgba(201, 168, 76, 0.15); color: var(--primary); }
+.p-code.hw { background: rgba(45, 125, 70, 0.14); color: var(--success); }
 .p-name { flex: 1; font-weight: 600; font-size: 14.5px; min-width: 0; }
 .p-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-.tag { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: rgba(99, 102, 241, 0.1); color: var(--primary); font-style: normal; white-space: nowrap; }
+.tag { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: rgba(201, 168, 76, 0.1); color: var(--primary); font-style: normal; white-space: nowrap; }
 .list-empty { text-align: center; padding: 46px; color: var(--text-3); }
 /* 题目详情页 */
 #problemPanel {
   display: grid;
-  grid-template-rows: minmax(0, 45%) minmax(0, 55%);
-  gap: 12px;
+  grid-template-rows: minmax(0, var(--top-pct, 45%)) 4px minmax(0, 1fr);
   padding: 14px 20px;
 }
 #pdescPanel { overflow: auto; padding-right: 8px; }
@@ -339,10 +405,10 @@ a { color: inherit; }
 .p-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .p-title { font-size: 21px; font-weight: 800; }
 .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-.badge.ex { background: rgba(99, 102, 241, 0.16); color: var(--primary); }
-.badge.hw { background: rgba(16, 185, 129, 0.15); color: var(--success); }
-.badge.solved { background: rgba(16, 185, 129, 0.16); color: var(--success); }
-.badge.unsolved { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+.badge.ex { background: rgba(201, 168, 76, 0.16); color: var(--primary); }
+.badge.hw { background: rgba(45, 125, 70, 0.15); color: var(--success); }
+.badge.solved { background: rgba(45, 125, 70, 0.16); color: var(--success); }
+.badge.unsolved { background: rgba(201, 168, 76, 0.16); color: var(--warn); }
 .sec h3 { font-size: 13.5px; margin: 0 0 7px; color: var(--primary); }
 .sec p { margin: 0; line-height: 1.8; color: var(--text-2); white-space: pre-wrap; }
 .sample { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 10px; background: rgba(148, 163, 184, 0.07); }
@@ -356,7 +422,7 @@ a { color: inherit; }
   font-size: 12.8px; line-height: 1.55;
   overflow: auto;
 }
-.limits-box { background: rgba(99, 102, 241, 0.08); border: 1px dashed rgba(99, 102, 241, 0.35); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--text-2); line-height: 1.7; }
+.limits-box { background: rgba(201, 168, 76, 0.08); border: 1px dashed rgba(201, 168, 76, 0.35); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--text-2); line-height: 1.7; }
 .kv { display: grid; grid-template-columns: 88px 1fr; gap: 7px 12px; font-size: 13px; color: var(--text-2); }
 .kv b { color: var(--text-3); font-weight: 600; }
 /* 代码编辑区 */
@@ -375,7 +441,7 @@ a { color: inherit; }
   box-shadow: var(--shadow);
   background: #ffffff;
 }
-[data-theme="dark"] #editorWrap { background: #1e293b; }
+[data-theme="dark"] #editorWrap { background: #0a1628; }
 .CodeMirror { height: 100%; font-family: Consolas, "Cascadia Code", Menlo, "Courier New", monospace; font-size: 13.5px; }
 .cm-hint-kw { color: var(--primary); }
 .cm-hint-sn { color: var(--success); }
@@ -404,9 +470,9 @@ a { color: inherit; }
   min-width: 0;
   transition: border-color .25s, box-shadow .25s;
 }
-.tc-card[data-state="pass"] { border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15); }
-.tc-card[data-state="fail"] { border-color: rgba(239, 68, 68, 0.55); box-shadow: 0 2px 10px rgba(239, 68, 68, 0.13); }
-.tc-card[data-state="running"] { border-color: rgba(245, 158, 11, 0.6); }
+.tc-card[data-state="pass"] { border-color: rgba(45, 125, 70, 0.55); box-shadow: 0 2px 10px rgba(45, 125, 70, 0.15); }
+.tc-card[data-state="fail"] { border-color: rgba(192, 57, 43, 0.55); box-shadow: 0 2px 10px rgba(192, 57, 43, 0.13); }
+.tc-card[data-state="running"] { border-color: rgba(201, 168, 76, 0.6); }
 .tc-top { display: flex; justify-content: space-between; align-items: center; }
 .tc-name { font-size: 12px; font-weight: 700; }
 .tc-state { font-size: 14px; line-height: 1; }
@@ -435,8 +501,8 @@ a { color: inherit; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* 哈希判定状态 */
-.hash-state { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); color: var(--warn); white-space: nowrap; }
-.hash-state.set { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+.hash-state { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(201, 168, 76, 0.14); color: var(--warn); white-space: nowrap; }
+.hash-state.set { background: rgba(45, 125, 70, 0.15); color: var(--success); }
 /* 运行面板（手动输入模式） */
 .run-panel {
   flex: 0 0 auto;
@@ -459,7 +525,7 @@ a { color: inherit; }
   padding: 8px 10px; resize: vertical;
   outline: none;
 }
-#runInput:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+#runInput:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15); }
 .run-actions { display: flex; align-items: center; gap: 12px; }
 .run-status { font-size: 12px; color: var(--text-2); }
 .run-out-wrap { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--card-solid); }
@@ -508,17 +574,19 @@ a { color: inherit; }
 /* 响应式 */
 @media (max-width: 1240px) {
   #problemPanel { grid-template-rows: auto minmax(420px, 1fr); overflow: auto; }
+  #vDivider { display: none; }
   #pdescPanel { overflow: visible; }
   #editorWrap { min-height: 380px; }
 }
 @media (max-width: 980px) {
   body { grid-template-columns: 1fr; grid-template-areas: "top" "main" "status"; }
-  #sidebar { display: none; }
+  #sidebar, #sideDivider { display: none; }
   #judgeCards { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 }
 </style>
 </head>
 <body>
+<div id="aurora" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 <header id="topbar">
   <a class="logo" data-nav="#/"><span class="logo-badge">◈</span><span>AOAPC OJ</span></a>
   <div class="search-wrap">
@@ -539,10 +607,12 @@ a { color: inherit; }
   <nav id="sideChapters"></nav>
   <div class="side-foot" id="sideFoot"></div>
 </aside>
+<div id="sideDivider" title="拖拽调整侧栏宽度（180~450px）"></div>
 <main id="main">
   <div id="view"></div>
   <div id="problemPanel" class="hidden">
     <div id="pdescPanel"></div>
+    <div id="vDivider" title="拖拽调整描述区/编辑区占比（20%~80%）"></div>
     <div id="peditPanel">
       <div id="editorToolbar" class="glass">
         <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span><span class="hash-state" id="hashState">🔖 参考实现：未设定</span></div>
@@ -570,19 +640,22 @@ a { color: inherit; }
           <pre id="runOutput" class="run-output">（点击“执行”后，模拟输出将显示在这里）</pre>
         </div>
       </div>
+      <div id="judgeDrag" title="拖拽调整评测区高度（100~400px）"></div>
       <div id="judgePanel">
         <div class="judge-head">
           <b>🧪 评测结果</b>
           <span id="judgeSummary"></span>
           <div id="judgeProgressWrap"><div id="judgeProgress"></div></div>
+          <button class="btn ghost xs" id="judgeToggle" title="折叠/展开评测区">▼</button>
         </div>
-        <div id="judgeCards"></div>
+        <div id="judgeBody"><div id="judgeCards"></div></div>
       </div>
     </div>
   </div>
 </main>
 <footer id="statusbar"><span id="sbLeft"></span><span id="sbRight"></span></footer>
 <div id="toast"></div>
+<div id="resizeTip"></div>
 <script>
 const problems = [];
 problems.push({"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":1,"chapterId":"aoapc2-c1","chapterTitle":"程序设计入门","timeLimit":1,"memoryLimit":50,"id":"p1-1","seq":1,"code":"例题1-1","title":"圆柱体的表面积","type":"例题","knowledge":"输入输出","tags":["数学","浮点数","输入输出"],"description":"输入底面半径 r 和高 h，计算圆柱体的表面积并输出。\n圆柱体由两个底面和一个侧面组成，表面积 S = 2πr² + 2πrh，其中 π 取 3.141592653589793。结果保留两位小数。","input":"一行，两个实数 r 和 h，分别表示圆柱体的底面半径和高，用空格分隔。","output":"一行，格式为 Area = X.XX，其中 X.XX 为保留两位小数的表面积。","samples":[{"input":"3.5 9","output":"Area = 274.89"},{"input":"1 1","output":"Area = 12.57"}],"limits":"0 < r, h ≤ 10⁴","testcases":[{"input":"1 1","expected_output":"Area = 12.57"},{"input":"3.5 9","expected_output":"Area = 274.89"},{"input":"0.5 0.5","expected_output":"Area = 3.14"},{"input":"10 10","expected_output":"Area = 1256.64"},{"input":"100 1","expected_output":"Area = 63460.17"}]},
@@ -655,6 +728,56 @@ problems.push({"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指�
 {"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-8","seq":8,"code":"训练3-8","title":"线段树基础","type":"习题","knowledge":"线段树","tags":["线段树","区间和","单点修改"],"description":"给定一个长度为 n 的数组，支持两种操作：\n· C i x：将第 i 个元素改为 x（1-based）；\n· Q l r：查询区间 [l, r] 的元素和。\n使用线段树实现，保证操作数较大时仍高效。","input":"第一行一个正整数 n；第二行 n 个整数；第三行一个正整数 m；接下来 m 行，每行一个操作（C i x 或 Q l r）。","output":"每个 Q 操作输出一行，为区间和。","samples":[{"input":"5\n1 2 3 4 5\n3\nQ 1 3\nC 2 10\nQ 1 3","output":"6\n14"},{"input":"3\n1 1 1\n2\nQ 1 3\nC 3 5\nQ 2 3","output":"3\n6"}],"limits":"1 ≤ n, m ≤ 10⁵，|ai|, |x| ≤ 10⁹（区间和可能超过 32 位）","testcases":[{"input":"5\n1 2 3 4 5\n3\nQ 1 3\nC 2 10\nQ 1 3","expected_output":"6\n14"},{"input":"3\n1 1 1\n2\nQ 1 3\nC 3 5\nQ 2 3","expected_output":"3\n6"},{"input":"1\n5\n1\nQ 1 1","expected_output":"5"},{"input":"4\n1 2 3 4\n2\nC 4 8\nQ 1 4","expected_output":"14"},{"input":"2\n10 20\n2\nQ 1 2\nC 1 1\nQ 1 2","expected_output":"30\n21"}]},
 {"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-9","seq":9,"code":"训练3-9","title":"树状数组","type":"习题","knowledge":"树状数组","tags":["树状数组","前缀和","单点加"],"description":"给定一个长度为 n 的数组，支持两种操作：\n· A i x：将第 i 个元素增加 x（1-based）；\n· Q i：查询前 i 个元素之和（前缀和）。\n使用树状数组（BIT）实现。","input":"第一行一个正整数 n；第二行 n 个整数；第三行一个正整数 m；接下来 m 行，每行一个操作（A i x 或 Q i）。","output":"每个 Q 操作输出一行，为前缀和。","samples":[{"input":"5\n1 2 3 4 5\n3\nQ 3\nA 2 3\nQ 3","output":"6\n9"},{"input":"3\n1 1 1\n2\nQ 3\nA 1 1\nQ 1","output":"3\n2"}],"limits":"1 ≤ n, m ≤ 10⁵，|ai|, |x| ≤ 10⁹（结果可能超过 32 位）","testcases":[{"input":"5\n1 2 3 4 5\n3\nQ 3\nA 2 3\nQ 3","expected_output":"6\n9"},{"input":"3\n1 1 1\n2\nQ 3\nA 1 1\nQ 1","expected_output":"3\n2"},{"input":"2\n5 7\n1\nQ 2","expected_output":"12"},{"input":"4\n1 1 1 1\n2\nA 4 5\nQ 4","expected_output":"9"},{"input":"6\n1 2 3 4 5 6\n2\nQ 6\nA 1 9\nQ 6","expected_output":"21\n30"}]},
 {"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":3,"chapterId":"tiac-c3","chapterTitle":"实用数据结构","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t3-10","seq":10,"code":"训练3-10","title":"RMQ问题","type":"习题","knowledge":"区间查询","tags":["区间查询","RMQ","ST表"],"description":"给定一个长度为 n 的静态数组，回答 m 个查询：每个查询给出区间 [l, r]，输出该区间内的最小值。\n可以使用 ST 表（稀疏表）实现 O(1) 查询，或线段树实现 O(log n) 查询。","input":"第一行一个正整数 n；第二行 n 个整数；第三行一个正整数 m；接下来 m 行，每行两个整数 l 和 r（1 ≤ l ≤ r ≤ n）。","output":"m 行，每行为对应区间的最小值。","samples":[{"input":"5\n3 1 4 1 5\n3\nQ 1 5\nQ 2 4\nQ 3 3","output":"1\n1\n4"},{"input":"4\n7 2 9 4\n2\nQ 1 2\nQ 2 4","output":"2\n2"}],"limits":"1 ≤ n, m ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n3 1 4 1 5\n3\nQ 1 5\nQ 2 4\nQ 3 3","expected_output":"1\n1\n4"},{"input":"4\n7 2 9 4\n2\nQ 1 2\nQ 2 4","expected_output":"2\n2"},{"input":"1\n8\n1\nQ 1 1","expected_output":"8"},{"input":"5\n5 4 3 2 1\n1\nQ 1 5","expected_output":"1"},{"input":"3\n10 20 30\n1\nQ 2 3","expected_output":"20"}]});
+problems.push({"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":6,"chapterId":"aoapc2-c6","chapterTitle":"数据结构基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c6-1","seq":1,"code":"例题6-1","title":"栈的括号匹配","type":"例题","knowledge":"栈","tags":["栈","括号匹配","数据结构"],"description":"给定一个只包含小括号 ( 和 ) 的字符串，判断括号是否匹配。\n使用栈：遇到 ( 入栈，遇到 ) 弹栈，最后栈空且中途不出现“空栈遇 )”即为合法。","input":"一行，一个只含 ( 和 ) 的字符串（长度 ≤ 10⁵）。","output":"一行，匹配输出 yes，否则输出 no。","samples":[{"input":"(())","output":"yes"},{"input":"(()","output":"no"}],"limits":"字符串长度 ≤ 10⁵","testcases":[{"input":"()","expected_output":"yes"},{"input":"(())","expected_output":"yes"},{"input":"(()","expected_output":"no"},{"input":")(","expected_output":"no"},{"input":"((()))","expected_output":"yes"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":6,"chapterId":"aoapc2-c6","chapterTitle":"数据结构基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c6-2","seq":2,"code":"例题6-2","title":"队列的应用","type":"例题","knowledge":"队列","tags":["队列","约瑟夫环","模拟"],"description":"n 个人围成一圈，编号 1~n。从第 1 人开始报数，报到 m 的人出列，下一个人重新从 1 报数。\n用队列模拟：报数不到 m 的人重新入队队尾，报到 m 的人出队并输出，直到队列为空。","input":"一行两个正整数 n 和 m（1 ≤ n ≤ 1000, 1 ≤ m ≤ 10⁹），空格分隔。","output":"一行，出列顺序（n 个编号，空格分隔）。","samples":[{"input":"5 2","output":"2 4 1 5 3"},{"input":"6 3","output":"3 6 4 2 5 1"}],"limits":"1 ≤ n ≤ 1000, 1 ≤ m ≤ 10⁹","testcases":[{"input":"5 2","expected_output":"2 4 1 5 3"},{"input":"6 3","expected_output":"3 6 4 2 5 1"},{"input":"1 1","expected_output":"1"},{"input":"4 1","expected_output":"1 2 3 4"},{"input":"7 4","expected_output":"4 1 6 5 7 3 2"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":6,"chapterId":"aoapc2-c6","chapterTitle":"数据结构基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c6-3","seq":3,"code":"例题6-3","title":"链表的插入删除","type":"例题","knowledge":"链表","tags":["链表","插入删除","模拟"],"description":"给定一个初始链表和若干操作，模拟链表的插入与删除：\n· I k v：在第 k 个节点之前插入值 v（1 ≤ k ≤ 当前长度+1，k = 长度+1 表示尾插）；\n· D k：删除第 k 个节点（1 ≤ k ≤ 当前长度）。\n最后输出链表中剩余元素。","input":"第一行一个整数 n；第二行 n 个整数（初始链表）；第三行一个整数 m；接下来 m 行，每行一个操作。","output":"一行，最终链表元素（空格分隔）；链表为空输出 EMPTY。","samples":[{"input":"3\n1 2 3\n3\nI 1 9\nD 2\nD 3","output":"9 2"},{"input":"1\n7\n1\nD 1","output":"EMPTY"}],"limits":"1 ≤ n, m ≤ 10⁵","testcases":[{"input":"3\n1 2 3\n3\nI 1 9\nD 2\nD 3","expected_output":"9 2"},{"input":"2\n10 20\n2\nI 3 30\nD 1","expected_output":"20 30"},{"input":"1\n7\n1\nD 1","expected_output":"EMPTY"},{"input":"4\n1 2 3 4\n2\nI 4 8\nD 5","expected_output":"1 2 3 8"},{"input":"3\n5 5 5\n1\nD 2","expected_output":"5 5"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":6,"chapterId":"aoapc2-c6","chapterTitle":"数据结构基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c6-4","seq":4,"code":"例题6-4","title":"二叉树的遍历","type":"例题","knowledge":"二叉树","tags":["二叉树","遍历","递归"],"description":"给定一棵二叉树（节点为互不相同的大写字母）的先序遍历序列和中序遍历序列，输出该树的后序遍历序列。\n先序 = 根 + 左 + 右，中序 = 左 + 根 + 右，可由两者唯一确定树结构。","input":"两行，第一行为先序遍历串，第二行为中序遍历串（长度相同且 ≤ 26）。","output":"一行，后序遍历串。","samples":[{"input":"ABDEC\nDBEAC","output":"DEBCA"},{"input":"ABC\nCBA","output":"CBA"}],"limits":"节点数 ≤ 26，字符互不相同","testcases":[{"input":"ABDEC\nDBEAC","expected_output":"DEBCA"},{"input":"ABC\nCBA","expected_output":"CBA"},{"input":"A\nA","expected_output":"A"},{"input":"ABCDEF\nCBAEDF","expected_output":"CBEFDA"},{"input":"FBA\nBFA","expected_output":"BAF"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":6,"chapterId":"aoapc2-c6","chapterTitle":"数据结构基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c6-5","seq":5,"code":"习题6-1","title":"表达式求值","type":"习题","knowledge":"栈","tags":["栈","表达式求值","模拟"],"description":"计算一个中缀表达式的值。表达式仅含非负整数和运算符 + - * / 以及小括号，无空格。\n除法为整数除法（向零取整），保证运算过程不出现除零，中间结果在 32 位整数范围内。建议用两个栈（操作数栈 + 运算符栈）实现。","input":"一行，一个合法中缀表达式（长度 ≤ 1000）。","output":"一行，表达式的值。","samples":[{"input":"1+2*3","output":"7"},{"input":"(1+2)*3","output":"9"}],"limits":"表达式长度 ≤ 1000，中间结果在 32 位整数范围内","testcases":[{"input":"1+2*3","expected_output":"7"},{"input":"(1+2)*3","expected_output":"9"},{"input":"10-2*3+4/2","expected_output":"6"},{"input":"2*(3+4)-5","expected_output":"9"},{"input":"8/3+1","expected_output":"3"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":6,"chapterId":"aoapc2-c6","chapterTitle":"数据结构基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c6-6","seq":6,"code":"习题6-2","title":"循环队列","type":"习题","knowledge":"队列","tags":["队列","循环队列","模拟"],"description":"用大小为 cap 的循环队列模拟以下操作：\n· E x：入队（队满时输出 Full）；\n· D：出队（队空时输出 Empty）；\n· P：输出队首元素（队空时输出 Empty）；\n· L：输出当前队列长度。","input":"第一行两个整数 cap 和 m（1 ≤ cap ≤ 100, 1 ≤ m ≤ 10³）；接下来 m 行，每行一个操作。","output":"需要输出结果的操作各占一行，按顺序输出。","samples":[{"input":"3 6\nE 1\nE 2\nE 3\nE 4\nD\nP","output":"Full\n2"},{"input":"2 4\nD\nP\nE 5\nP","output":"Empty\nEmpty\n5"}],"limits":"1 ≤ cap ≤ 100, 1 ≤ m ≤ 10³","testcases":[{"input":"3 6\nE 1\nE 2\nE 3\nE 4\nD\nP","expected_output":"Full\n2"},{"input":"2 4\nD\nP\nE 5\nP","expected_output":"Empty\nEmpty\n5"},{"input":"1 4\nE 7\nE 8\nD\nD","expected_output":"Full\nEmpty"},{"input":"4 5\nE 1\nE 2\nD\nD\nP","expected_output":"Empty"},{"input":"3 7\nE 1\nE 2\nD\nE 3\nE 4\nL\nP","expected_output":"3\n2"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":6,"chapterId":"aoapc2-c6","chapterTitle":"数据结构基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c6-7","seq":7,"code":"习题6-3","title":"双向链表","type":"习题","knowledge":"链表","tags":["链表","双向链表","模拟"],"description":"模拟一个双向链表（初始为空），支持以下操作：\n· HF x：在表头插入 x；\n· TF x：在表尾插入 x；\n· RF：反转整个链表；\n· P：输出当前链表（从头到尾，空格分隔）。","input":"第一行一个整数 m（操作数）；接下来 m 行，每行一个操作。","output":"每个 P 操作输出一行当前链表；链表为空输出空行。","samples":[{"input":"6\nHF 1\nTF 2\nHF 3\nP\nRF\nP","output":"3 1 2\n2 1 3"},{"input":"4\nTF 1\nTF 2\nTF 3\nP","output":"1 2 3"}],"limits":"1 ≤ m ≤ 10⁵","testcases":[{"input":"6\nHF 1\nTF 2\nHF 3\nP\nRF\nP","expected_output":"3 1 2\n2 1 3"},{"input":"4\nTF 1\nTF 2\nTF 3\nP","expected_output":"1 2 3"},{"input":"3\nHF 1\nHF 2\nRF\nP","expected_output":"1 2"},{"input":"6\nHF 1\nTF 2\nHF 3\nTF 4\nRF\nP","expected_output":"4 2 1 3"},{"input":"2\nHF 5\nP","expected_output":"5"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":6,"chapterId":"aoapc2-c6","chapterTitle":"数据结构基础","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c6-8","seq":8,"code":"习题6-4","title":"二叉搜索树","type":"习题","knowledge":"BST","tags":["BST","二叉树","遍历"],"description":"输入 n 个互不相同的整数，按输入顺序插入一棵二叉搜索树（左小右大），输出该树的中序遍历与先序遍历序列。","input":"第一行一个正整数 n；第二行 n 个互不相同的整数。","output":"两行：第一行中序遍历（应为升序），第二行先序遍历，均空格分隔。","samples":[{"input":"5\n5 3 7 2 4","output":"2 3 4 5 7\n5 3 2 4 7"},{"input":"3\n1 2 3","output":"1 2 3\n1 2 3"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹ 且互不相同","testcases":[{"input":"5\n5 3 7 2 4","expected_output":"2 3 4 5 7\n5 3 2 4 7"},{"input":"3\n1 2 3","expected_output":"1 2 3\n1 2 3"},{"input":"3\n3 2 1","expected_output":"1 2 3\n3 2 1"},{"input":"7\n4 2 6 1 3 5 7","expected_output":"1 2 3 4 5 6 7\n4 2 1 3 6 5 7"},{"input":"1\n9","expected_output":"9\n9"}]});
+problems.push({"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":7,"chapterId":"aoapc2-c7","chapterTitle":"暴力求解法","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c7-1","seq":1,"code":"例题7-1","title":"全排列生成","type":"例题","knowledge":"递归枚举","tags":["递归枚举","全排列","回溯"],"description":"输入一个正整数 n，输出 1~n 的所有全排列，按字典序排列，每行一个排列（元素空格分隔）。\n可以使用递归回溯生成。","input":"一行一个正整数 n（1 ≤ n ≤ 8）。","output":"n! 行，每行一个排列，按字典序。","samples":[{"input":"3","output":"1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1"},{"input":"1","output":"1"}],"limits":"1 ≤ n ≤ 8","testcases":[{"input":"1","expected_output":"1"},{"input":"2","expected_output":"1 2\n2 1"},{"input":"3","expected_output":"1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1"},{"input":"4","expected_output":"1 2 3 4\n1 2 4 3\n1 3 2 4\n1 3 4 2\n1 4 2 3\n1 4 3 2\n2 1 3 4\n2 1 4 3\n2 3 1 4\n2 3 4 1\n2 4 1 3\n2 4 3 1\n3 1 2 4\n3 1 4 2\n3 2 1 4\n3 2 4 1\n3 4 1 2\n3 4 2 1\n4 1 2 3\n4 1 3 2\n4 2 1 3\n4 2 3 1\n4 3 1 2\n4 3 2 1"},{"input":"5","expected_output":"1 2 3 4 5\n1 2 3 5 4\n1 2 4 3 5\n1 2 4 5 3\n1 2 5 3 4\n1 2 5 4 3\n1 3 2 4 5\n1 3 2 5 4\n1 3 4 2 5\n1 3 4 5 2\n1 3 5 2 4\n1 3 5 4 2\n1 4 2 3 5\n1 4 2 5 3\n1 4 3 2 5\n1 4 3 5 2\n1 4 5 2 3\n1 4 5 3 2\n1 5 2 3 4\n1 5 2 4 3\n1 5 3 2 4\n1 5 3 4 2\n1 5 4 2 3\n1 5 4 3 2\n2 1 3 4 5\n2 1 3 5 4\n2 1 4 3 5\n2 1 4 5 3\n2 1 5 3 4\n2 1 5 4 3\n2 3 1 4 5\n2 3 1 5 4\n2 3 4 1 5\n2 3 4 5 1\n2 3 5 1 4\n2 3 5 4 1\n2 4 1 3 5\n2 4 1 5 3\n2 4 3 1 5\n2 4 3 5 1\n2 4 5 1 3\n2 4 5 3 1\n2 5 1 3 4\n2 5 1 4 3\n2 5 3 1 4\n2 5 3 4 1\n2 5 4 1 3\n2 5 4 3 1\n3 1 2 4 5\n3 1 2 5 4\n3 1 4 2 5\n3 1 4 5 2\n3 1 5 2 4\n3 1 5 4 2\n3 2 1 4 5\n3 2 1 5 4\n3 2 4 1 5\n3 2 4 5 1\n3 2 5 1 4\n3 2 5 4 1\n3 4 1 2 5\n3 4 1 5 2\n3 4 2 1 5\n3 4 2 5 1\n3 4 5 1 2\n3 4 5 2 1\n3 5 1 2 4\n3 5 1 4 2\n3 5 2 1 4\n3 5 2 4 1\n3 5 4 1 2\n3 5 4 2 1\n4 1 2 3 5\n4 1 2 5 3\n4 1 3 2 5\n4 1 3 5 2\n4 1 5 2 3\n4 1 5 3 2\n4 2 1 3 5\n4 2 1 5 3\n4 2 3 1 5\n4 2 3 5 1\n4 2 5 1 3\n4 2 5 3 1\n4 3 1 2 5\n4 3 1 5 2\n4 3 2 1 5\n4 3 2 5 1\n4 3 5 1 2\n4 3 5 2 1\n4 5 1 2 3\n4 5 1 3 2\n4 5 2 1 3\n4 5 2 3 1\n4 5 3 1 2\n4 5 3 2 1\n5 1 2 3 4\n5 1 2 4 3\n5 1 3 2 4\n5 1 3 4 2\n5 1 4 2 3\n5 1 4 3 2\n5 2 1 3 4\n5 2 1 4 3\n5 2 3 1 4\n5 2 3 4 1\n5 2 4 1 3\n5 2 4 3 1\n5 3 1 2 4\n5 3 1 4 2\n5 3 2 1 4\n5 3 2 4 1\n5 3 4 1 2\n5 3 4 2 1\n5 4 1 2 3\n5 4 1 3 2\n5 4 2 1 3\n5 4 2 3 1\n5 4 3 1 2\n5 4 3 2 1"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":7,"chapterId":"aoapc2-c7","chapterTitle":"暴力求解法","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c7-2","seq":2,"code":"例题7-2","title":"子集生成","type":"例题","knowledge":"位运算","tags":["位运算","子集","枚举"],"description":"输入一个正整数 n，输出集合 {1, 2, …, n} 的所有子集。\n空集输出 empty；每个子集内元素升序、空格分隔；子集按元素个数升序，同个数按字典序排列。可使用位向量法或二进制枚举。","input":"一行一个正整数 n（1 ≤ n ≤ 10）。","output":"2ⁿ 行，每行一个子集。","samples":[{"input":"2","output":"empty\n1\n2\n1 2"},{"input":"3","output":"empty\n1\n2\n3\n1 2\n1 3\n2 3\n1 2 3"}],"limits":"1 ≤ n ≤ 10","testcases":[{"input":"1","expected_output":"empty\n1"},{"input":"2","expected_output":"empty\n1\n2\n1 2"},{"input":"3","expected_output":"empty\n1\n2\n3\n1 2\n1 3\n2 3\n1 2 3"},{"input":"4","expected_output":"empty\n1\n2\n3\n4\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4\n1 2 3\n1 2 4\n1 3 4\n2 3 4\n1 2 3 4"},{"input":"5","expected_output":"empty\n1\n2\n3\n4\n5\n1 2\n1 3\n1 4\n1 5\n2 3\n2 4\n2 5\n3 4\n3 5\n4 5\n1 2 3\n1 2 4\n1 2 5\n1 3 4\n1 3 5\n1 4 5\n2 3 4\n2 3 5\n2 4 5\n3 4 5\n1 2 3 4\n1 2 3 5\n1 2 4 5\n1 3 4 5\n2 3 4 5\n1 2 3 4 5"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":7,"chapterId":"aoapc2-c7","chapterTitle":"暴力求解法","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c7-3","seq":3,"code":"例题7-3","title":"八皇后问题","type":"例题","knowledge":"回溯","tags":["回溯","八皇后","经典算法"],"description":"在 n×n 的棋盘上放置 n 个皇后，使任意两个皇后不在同一行、同一列或同一对角线上。\n输入 n，输出可行方案的个数。使用回溯法求解。","input":"一行一个正整数 n（1 ≤ n ≤ 10）。","output":"一行，可行方案个数。","samples":[{"input":"4","output":"2"},{"input":"8","output":"92"}],"limits":"1 ≤ n ≤ 10","testcases":[{"input":"1","expected_output":"1"},{"input":"2","expected_output":"0"},{"input":"4","expected_output":"2"},{"input":"6","expected_output":"4"},{"input":"8","expected_output":"92"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":7,"chapterId":"aoapc2-c7","chapterTitle":"暴力求解法","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c7-4","seq":4,"code":"习题7-1","title":"排列组合","type":"习题","knowledge":"组合枚举","tags":["组合枚举","递归","数学"],"description":"输入 n 和 k，输出从 1~n 中选取 k 个数的所有组合，每个组合内升序、组合之间按字典序排列。","input":"一行两个正整数 n 和 k（1 ≤ k ≤ n ≤ 10），空格分隔。","output":"C(n,k) 行，每行一个组合。","samples":[{"input":"4 2","output":"1 2\n1 3\n1 4\n2 3\n2 4\n3 4"},{"input":"3 3","output":"1 2 3"}],"limits":"1 ≤ k ≤ n ≤ 10","testcases":[{"input":"4 2","expected_output":"1 2\n1 3\n1 4\n2 3\n2 4\n3 4"},{"input":"3 3","expected_output":"1 2 3"},{"input":"1 1","expected_output":"1"},{"input":"5 1","expected_output":"1\n2\n3\n4\n5"},{"input":"5 4","expected_output":"1 2 3 4\n1 2 3 5\n1 2 4 5\n1 3 4 5\n2 3 4 5"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":7,"chapterId":"aoapc2-c7","chapterTitle":"暴力求解法","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c7-5","seq":5,"code":"习题7-2","title":"数独求解","type":"习题","knowledge":"回溯","tags":["回溯","数独","搜索"],"description":"给定一个 9×9 的数独棋盘（0 表示空格），输出它的解。题目保证有唯一解。\n使用回溯法（逐格尝试 1~9，检查行、列、3×3 宫约束）。","input":"9 行，每行 9 个整数（0~9，0 为空格），空格分隔。","output":"9 行，每行 9 个整数，为完整解。","samples":[{"input":"5 3 0 0 7 0 0 0 0\n6 0 0 1 9 5 0 0 0\n0 9 8 0 0 0 0 6 0\n8 0 0 0 6 0 0 0 3\n4 0 0 8 0 3 0 0 1\n7 0 0 0 2 0 0 0 6\n0 6 0 0 0 0 2 8 0\n0 0 0 4 1 9 0 0 5\n0 0 0 0 8 0 0 7 9","output":"5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9"},{"input":"0 0 3 0 2 0 6 0 0\n9 0 0 3 0 5 0 0 1\n0 0 1 8 0 6 4 0 0\n0 0 8 1 0 2 9 0 0\n7 0 0 0 0 0 0 0 8\n0 0 6 7 0 8 2 0 0\n0 0 2 6 0 9 5 0 0\n8 0 0 2 0 3 0 0 9\n0 0 5 0 1 0 3 0 0","output":"4 8 3 9 2 1 6 5 7\n9 6 7 3 4 5 8 2 1\n2 5 1 8 7 6 4 9 3\n5 4 8 1 3 2 9 7 6\n7 2 9 5 6 4 1 3 8\n1 3 6 7 9 8 2 4 5\n3 7 2 6 8 9 5 1 4\n8 1 4 2 5 3 7 6 9\n6 9 5 4 1 7 3 8 2"}],"limits":"棋盘固定 9×9，保证唯一解","testcases":[{"input":"5 3 0 0 7 0 0 0 0\n6 0 0 1 9 5 0 0 0\n0 9 8 0 0 0 0 6 0\n8 0 0 0 6 0 0 0 3\n4 0 0 8 0 3 0 0 1\n7 0 0 0 2 0 0 0 6\n0 6 0 0 0 0 2 8 0\n0 0 0 4 1 9 0 0 5\n0 0 0 0 8 0 0 7 9","expected_output":"5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9"},{"input":"0 0 3 0 2 0 6 0 0\n9 0 0 3 0 5 0 0 1\n0 0 1 8 0 6 4 0 0\n0 0 8 1 0 2 9 0 0\n7 0 0 0 0 0 0 0 8\n0 0 6 7 0 8 2 0 0\n0 0 2 6 0 9 5 0 0\n8 0 0 2 0 3 0 0 9\n0 0 5 0 1 0 3 0 0","expected_output":"4 8 3 9 2 1 6 5 7\n9 6 7 3 4 5 8 2 1\n2 5 1 8 7 6 4 9 3\n5 4 8 1 3 2 9 7 6\n7 2 9 5 6 4 1 3 8\n1 3 6 7 9 8 2 4 5\n3 7 2 6 8 9 5 1 4\n8 1 4 2 5 3 7 6 9\n6 9 5 4 1 7 3 8 2"},{"input":"5 3 4 0 7 0 0 0 0\n6 0 0 1 9 5 0 0 0\n0 9 8 0 0 0 0 6 0\n8 0 0 0 6 0 0 0 3\n4 0 0 8 0 3 0 0 1\n7 0 0 0 2 0 0 0 6\n0 6 0 0 0 0 2 8 0\n0 0 0 4 1 9 0 0 5\n0 0 0 0 8 0 0 7 9","expected_output":"5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9"},{"input":"5 3 0 0 7 0 0 0 0\n6 7 4 1 9 5 0 0 0\n0 9 8 0 0 0 0 6 0\n8 0 0 0 6 0 0 0 3\n4 0 0 8 0 3 0 0 1\n7 0 0 0 2 0 0 0 6\n0 6 0 0 0 0 2 8 0\n0 0 0 4 1 9 0 0 5\n0 0 0 0 8 0 0 7 9","expected_output":"5 3 0 0 7 0 0 0 0\n6 7 4 1 9 5 0 0 0\n0 9 8 0 0 0 0 6 0\n8 0 0 0 6 0 0 0 3\n4 0 0 8 0 3 0 0 1\n7 0 0 0 2 0 0 0 6\n0 6 0 0 0 0 2 8 0\n0 0 0 4 1 9 0 0 5\n0 0 0 0 8 0 0 7 9"},{"input":"5 3 0 0 7 0 0 0 0\n6 0 0 1 9 5 0 0 0\n1 9 8 0 0 0 0 6 0\n8 0 0 0 6 0 0 0 3\n4 0 0 8 0 3 0 0 1\n7 0 0 0 2 0 0 0 6\n0 6 0 0 0 0 2 8 0\n0 0 0 4 1 9 0 0 5\n0 0 0 0 8 0 0 7 9","expected_output":"5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":7,"chapterId":"aoapc2-c7","chapterTitle":"暴力求解法","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c7-6","seq":6,"code":"习题7-3","title":"迷宫最短路径","type":"习题","knowledge":"BFS","tags":["BFS","最短路","搜索"],"description":"给定一个 n×m 的迷宫：# 表示墙，. 表示空地，S 表示起点，E 表示终点。\n每次可以向上、下、左、右移动一格（不能穿墙、不能越界），求从 S 到 E 的最短步数；若不可达输出 -1。使用 BFS 求解。","input":"第一行两个正整数 n 和 m；接下来 n 行，每行一个长度为 m 的字符串（含恰好一个 S 和一个 E）。","output":"一行，最短步数；不可达输出 -1。","samples":[{"input":"5 5\nS....\n###..\n##...\n.....\n....E","output":"8"},{"input":"5 5\nS#...\n.#.#.\n.#.#.\n.#.#.\n...E.","output":"7"}],"limits":"1 ≤ n, m ≤ 100","testcases":[{"input":"5 5\nS....\n###..\n##...\n.....\n....E","expected_output":"8"},{"input":"5 5\nS#...\n.#.#.\n.#.#.\n.#.#.\n...E.","expected_output":"7"},{"input":"1 5\nS###E","expected_output":"-1"},{"input":"3 3\nS.#\n..#\n..E","expected_output":"4"},{"input":"1 5\nS...E","expected_output":"4"}]});
+problems.push({"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":8,"chapterId":"aoapc2-c8","chapterTitle":"高效算法设计","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c8-1","seq":1,"code":"例题8-1","title":"归并排序","type":"例题","knowledge":"分治","tags":["分治","归并排序","排序"],"description":"给定 n 个整数，使用归并排序将其升序排列并输出。\n归并排序：把序列分成两半分别排序，再合并两个有序序列，复杂度 O(n log n)。","input":"第一行一个正整数 n；第二行 n 个整数。","output":"一行，升序排列结果。","samples":[{"input":"5\n5 4 3 2 1","output":"1 2 3 4 5"},{"input":"4\n2 1 4 3","output":"1 2 3 4"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n5 4 3 2 1","expected_output":"1 2 3 4 5"},{"input":"4\n2 1 4 3","expected_output":"1 2 3 4"},{"input":"1\n7","expected_output":"7"},{"input":"6\n3 1 4 1 5 9","expected_output":"1 1 3 4 5 9"},{"input":"5\n-1 0 -2 3 2","expected_output":"-2 -1 0 2 3"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":8,"chapterId":"aoapc2-c8","chapterTitle":"高效算法设计","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c8-2","seq":2,"code":"例题8-2","title":"快速排序","type":"例题","knowledge":"分治","tags":["分治","快速排序","排序"],"description":"给定 n 个整数，使用快速排序将其升序排列并输出。\n快速排序：选取基准进行划分，递归排序左右两部分，期望 O(n log n)。","input":"第一行一个正整数 n；第二行 n 个整数。","output":"一行，升序排列结果。","samples":[{"input":"5\n3 2 5 1 4","output":"1 2 3 4 5"},{"input":"3\n3 3 3","output":"3 3 3"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n3 2 5 1 4","expected_output":"1 2 3 4 5"},{"input":"3\n3 3 3","expected_output":"3 3 3"},{"input":"1\n-9","expected_output":"-9"},{"input":"6\n9 8 7 6 5 4","expected_output":"4 5 6 7 8 9"},{"input":"4\n1 3 2 4","expected_output":"1 2 3 4"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":8,"chapterId":"aoapc2-c8","chapterTitle":"高效算法设计","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c8-3","seq":3,"code":"例题8-3","title":"二分查找","type":"例题","knowledge":"二分","tags":["二分","查找","经典算法"],"description":"给定一个升序数组和 q 个查询，对每个查询输出目标值在数组中的位置（1-based）；若不存在输出 -1。\n要求使用二分查找，O(log n) 每次。","input":"第一行一个正整数 n；第二行 n 个升序整数；第三行一个正整数 q；第四行 q 个查询整数。","output":"q 行，每行为查询结果。","samples":[{"input":"5\n1 3 5 7 9\n2\n5 8","output":"3\n-1"},{"input":"4\n2 4 6 8\n3\n2 4 8","output":"1\n2\n4"}],"limits":"1 ≤ n, q ≤ 10⁵，|ai|, |x| ≤ 10⁹","testcases":[{"input":"5\n1 3 5 7 9\n2\n5 8","expected_output":"3\n-1"},{"input":"4\n2 4 6 8\n3\n2 4 8","expected_output":"1\n2\n4"},{"input":"1\n10\n2\n10 11","expected_output":"1\n-1"},{"input":"3\n-5 0 5\n3\n-5 0 5","expected_output":"1\n2\n3"},{"input":"6\n1 2 3 4 5 6\n2\n1 6","expected_output":"1\n6"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":8,"chapterId":"aoapc2-c8","chapterTitle":"高效算法设计","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c8-4","seq":4,"code":"习题8-1","title":"逆序对计数","type":"习题","knowledge":"归并","tags":["归并排序","逆序对","分治"],"description":"给定一个长度为 n 的整数序列，求逆序对数量（i < j 且 aᵢ > aⱼ）。\n要求用归并排序在 O(n log n) 内统计。","input":"第一行一个正整数 n；第二行 n 个整数。","output":"一行，逆序对数量。","samples":[{"input":"4\n4 3 2 1","output":"6"},{"input":"5\n1 3 2 4 5","output":"1"}],"limits":"1 ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"4\n4 3 2 1","expected_output":"6"},{"input":"5\n1 3 2 4 5","expected_output":"1"},{"input":"3\n2 2 2","expected_output":"0"},{"input":"1\n9","expected_output":"0"},{"input":"5\n5 1 2 3 4","expected_output":"4"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":8,"chapterId":"aoapc2-c8","chapterTitle":"高效算法设计","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c8-5","seq":5,"code":"习题8-2","title":"第K大元素","type":"习题","knowledge":"快速选择","tags":["快速选择","分治","经典算法"],"description":"给定 n 个整数和 k，求第 k 大的元素（1-based，重复值分别计数）。\n要求使用快速选择（QuickSelect）算法，期望 O(n)。","input":"第一行两个整数 n 和 k；第二行 n 个整数。","output":"一行，第 k 大的元素。","samples":[{"input":"5 2\n3 1 4 2 5","output":"4"},{"input":"3 3\n1 2 3","output":"1"}],"limits":"1 ≤ k ≤ n ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5 2\n3 1 4 2 5","expected_output":"4"},{"input":"3 3\n1 2 3","expected_output":"1"},{"input":"4 1\n8 6 7 5","expected_output":"8"},{"input":"5 5\n10 20 30 40 50","expected_output":"10"},{"input":"4 2\n2 2 1 1","expected_output":"2"}]},
+{"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":8,"chapterId":"aoapc2-c8","chapterTitle":"高效算法设计","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"c8-6","seq":6,"code":"习题8-3","title":"三分查找","type":"习题","knowledge":"二分","tags":["三分","单峰函数","二分"],"description":"给定二次函数 f(x) = ax² + bx + c（a < 0，开口向下）和区间 [l, r]，使用三分法求 f(x) 在区间上的最大值对应的 x。\n测试数据保证极值点（顶点）落在 [l, r] 内。输出四舍五入保留两位小数。","input":"一行五个实数 a, b, c, l, r（a < 0），空格分隔。","output":"一行，最大值对应的 x（保留两位小数）。","samples":[{"input":"-1 4 0 0 10","output":"2.00"},{"input":"-2 8 1 0 10","output":"2.00"}],"limits":"a < 0，|a|, |b|, |c|, |l|, |r| ≤ 10³，l < r","testcases":[{"input":"-1 4 0 0 10","expected_output":"2.00"},{"input":"-2 8 1 0 10","expected_output":"2.00"},{"input":"-1 6 -5 0 10","expected_output":"3.00"},{"input":"-3 12 -7 0 10","expected_output":"2.00"},{"input":"-1 2 3 0 10","expected_output":"1.00"}]});
+problems.push({"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-1","seq":1,"code":"训练4-1","title":"两点距离","type":"例题","knowledge":"计算几何基础","tags":["计算几何","距离","数学"],"description":"给定平面上的两个点 (x₁, y₁) 和 (x₂, y₂)，输出它们之间的欧氏距离。\n距离公式：d = √((x₁−x₂)² + (y₁−y₂)²)。","input":"一行四个实数 x₁ y₁ x₂ y₂，空格分隔。","output":"一行，两点距离，保留两位小数。","samples":[{"input":"0 0 3 4","output":"5.00"},{"input":"1 1 1 1","output":"0.00"}],"limits":"|坐标| ≤ 10⁶","testcases":[{"input":"0 0 3 4","expected_output":"5.00"},{"input":"1 1 1 1","expected_output":"0.00"},{"input":"-1 -1 2 3","expected_output":"5.00"},{"input":"0 0 1 1","expected_output":"1.41"},{"input":"1.5 2.5 4.5 6.5","expected_output":"5.00"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-2","seq":2,"code":"训练4-2","title":"三角形面积","type":"例题","knowledge":"叉积","tags":["计算几何","叉积","面积"],"description":"给定平面上的三个点 A、B、C，输出三角形 ABC 的面积。\n面积 = |叉积(B−A, C−A)| / 2，即 S = |x₁(y₂−y₃) + x₂(y₃−y₁) + x₃(y₁−y₂)| / 2。","input":"一行六个实数 x₁ y₁ x₂ y₂ x₃ y₃（三点坐标），空格分隔。","output":"一行，三角形面积，保留两位小数。","samples":[{"input":"0 0 3 0 0 4","output":"6.00"},{"input":"0 0 1 1 2 0","output":"1.00"}],"limits":"|坐标| ≤ 10⁶","testcases":[{"input":"0 0 3 0 0 4","expected_output":"6.00"},{"input":"0 0 1 1 2 0","expected_output":"1.00"},{"input":"1 1 4 5 7 1","expected_output":"12.00"},{"input":"0 0 1 1 2 2","expected_output":"0.00"},{"input":"0 0 5 0 0 5","expected_output":"12.50"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-3","seq":3,"code":"训练4-3","title":"线段相交判定","type":"例题","knowledge":"几何判定","tags":["计算几何","线段相交","判定"],"description":"给定两条线段（各由两个端点给出），判断它们是否相交（包括交点在线段端点上的情况）。\n使用跨立实验 + 快速排斥判断；共线时还需判断端点是否在线段上。","input":"一行八个实数 x₁ y₁ x₂ y₂ x₃ y₃ x₄ y₄（两条线段的端点），空格分隔。","output":"一行，相交输出 yes，否则输出 no。","samples":[{"input":"0 0 2 2 0 2 2 0","output":"yes"},{"input":"0 0 1 1 2 2 3 3","output":"no"}],"limits":"|坐标| ≤ 10⁶","testcases":[{"input":"0 0 2 2 0 2 2 0","expected_output":"yes"},{"input":"0 0 1 1 2 2 3 3","expected_output":"no"},{"input":"0 0 2 0 1 -1 1 1","expected_output":"yes"},{"input":"0 0 1 0 2 0 3 0","expected_output":"no"},{"input":"0 0 2 2 1 1 3 3","expected_output":"yes"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-4","seq":4,"code":"训练4-4","title":"凸包算法","type":"例题","knowledge":"Andrew算法","tags":["计算几何","凸包","Andrew"],"description":"给定 n 个平面点，求其凸包的顶点个数（Andrew 单调链算法，不输出共线的中间点）。\n算法：按坐标排序后分别构造下凸壳与上凸壳，利用叉积判断转向。","input":"第一行一个整数 n；接下来 n 行，每行两个整数 x y。","output":"一行，凸包顶点个数。","limits":"1 ≤ n ≤ 10⁵，|x|, |y| ≤ 10⁹","testcases":[{"input":"4\n0 0\n1 0\n1 1\n0 1","expected_output":"4"},{"input":"5\n0 0\n2 0\n2 2\n0 2\n1 1","expected_output":"4"},{"input":"3\n0 0\n2 0\n0 2","expected_output":"3"},{"input":"3\n0 0\n1 1\n2 2","expected_output":"2"},{"input":"2\n0 0\n5 5","expected_output":"2"}],"samples":[{"input":"4\n0 0\n1 0\n1 1\n0 1","output":"4"},{"input":"3\n0 0\n2 0\n0 2","output":"3"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-5","seq":5,"code":"训练4-5","title":"最近点对","type":"例题","knowledge":"分治","tags":["分治","最近点对","计算几何"],"description":"给定 n 个平面点，求距离最近的一对点的距离的平方（输出整数平方值，避免浮点误差）。\n使用分治法（按 x 排序后左右递归，再检查跨中线的带状区域）可在 O(n log n) 内求解。","input":"第一行一个整数 n；接下来 n 行，每行两个整数 x y（可能有重复点）。","output":"一行，最近点对距离的平方。","limits":"1 ≤ n ≤ 10⁵，|x|, |y| ≤ 10⁹","testcases":[{"input":"2\n0 0\n3 4","expected_output":"25"},{"input":"3\n1 1\n1 1\n5 5","expected_output":"0"},{"input":"3\n0 0\n1 0\n0 1","expected_output":"1"},{"input":"3\n0 0\n10 0\n5 1","expected_output":"26"},{"input":"4\n0 0\n2 0\n1 1\n3 1","expected_output":"2"}],"samples":[{"input":"2\n0 0\n3 4","output":"25"},{"input":"3\n0 0\n1 0\n0 1","output":"1"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-6","seq":6,"code":"训练4-6","title":"多边形面积","type":"习题","knowledge":"几何","tags":["计算几何","多边形面积","叉积"],"description":"给定一个 n 边形的 n 个顶点（按顺序给出，可为凸或凹多边形），输出其面积。\n使用鞋带公式（shoelace）：S = |Σ(xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)| / 2。","input":"第一行一个整数 n；接下来 n 行，每行两个整数 x y（按顺序给出顶点）。","output":"一行，多边形面积，保留一位小数。","limits":"3 ≤ n ≤ 10⁴，|x|, |y| ≤ 10⁹","testcases":[{"input":"3\n0 0\n3 0\n0 4","expected_output":"6.0"},{"input":"4\n0 0\n2 0\n2 2\n0 2","expected_output":"4.0"},{"input":"5\n0 0\n1 0\n2 1\n1 2\n0 1","expected_output":"2.5"},{"input":"4\n0 0\n2 0\n2 1\n0 1","expected_output":"2.0"},{"input":"4\n0 0\n4 0\n4 4\n0 4","expected_output":"16.0"}],"samples":[{"input":"3\n0 0\n3 0\n0 4","output":"6.0"},{"input":"4\n0 0\n2 0\n2 2\n0 2","output":"4.0"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-7","seq":7,"code":"训练4-7","title":"点在线段上","type":"习题","knowledge":"几何判定","tags":["计算几何","点在线段上","判定"],"description":"给定点 P 和线段 AB（A、B 为端点），判断点 P 是否在线段 AB 上（包括端点）。\n判定条件：P 与 A、B 三点共线（叉积为 0），且 P 落在 A、B 的包围盒内。","input":"一行六个实数 px py ax ay bx by（点 P 与线段端点 A、B），空格分隔。","output":"一行，在线段上输出 yes，否则输出 no。","samples":[{"input":"1 1 0 0 2 2","output":"yes"},{"input":"1 2 0 0 2 2","output":"no"}],"limits":"|坐标| ≤ 10⁶","testcases":[{"input":"1 1 0 0 2 2","expected_output":"yes"},{"input":"1 2 0 0 2 2","expected_output":"no"},{"input":"0 0 0 0 2 2","expected_output":"yes"},{"input":"3 3 0 0 2 2","expected_output":"no"},{"input":"1 0 0 0 2 0","expected_output":"yes"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-8","seq":8,"code":"训练4-8","title":"圆与直线交点","type":"习题","knowledge":"几何计算","tags":["计算几何","圆与直线","交点"],"description":"给定圆心 (cx, cy)、半径 r 和一条直线（由两点 (x₁,y₁)、(x₂,y₂) 确定），判断直线与圆的交点个数（0、1 或 2 个）。\n通过圆心到直线的距离与半径比较判断。","input":"一行七个实数 cx cy r x₁ y₁ x₂ y₂，空格分隔。","output":"一行，交点个数（0、1 或 2）。","samples":[{"input":"0 0 5 0 -10 0 10","output":"2"},{"input":"0 0 5 5 -10 5 10","output":"1"}],"limits":"|坐标|, r ≤ 10⁶，两点不重合","testcases":[{"input":"0 0 5 0 -10 0 10","expected_output":"2"},{"input":"0 0 5 5 -10 5 10","expected_output":"1"},{"input":"0 0 5 6 -10 6 10","expected_output":"0"},{"input":"1 1 1 0 1 2 1","expected_output":"2"},{"input":"0 0 2 0 0 3 4","expected_output":"2"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-9","seq":9,"code":"训练4-9","title":"最小外接圆","type":"习题","knowledge":"随机增量","tags":["计算几何","最小外接圆","随机增量"],"description":"给定 n 个平面点，求能覆盖所有点的最小圆的半径（保留两位小数）。\n可用随机增量算法（Welzl 算法）：不断加入点，若点在圆外则更新为过该点的最小圆，期望 O(n)。","input":"第一行一个整数 n；接下来 n 行，每行两个整数 x y。","output":"一行，最小外接圆半径，保留两位小数。","limits":"1 ≤ n ≤ 10⁵，|x|, |y| ≤ 10⁹","testcases":[{"input":"3\n0 0\n2 0\n0 2","expected_output":"1.41"},{"input":"2\n0 0\n4 0","expected_output":"2.00"},{"input":"1\n5 5","expected_output":"0.00"},{"input":"4\n0 0\n2 0\n2 2\n0 2","expected_output":"1.41"},{"input":"3\n0 0\n6 0\n0 8","expected_output":"5.00"}],"samples":[{"input":"3\n0 0\n2 0\n0 2","output":"1.41"},{"input":"2\n0 0\n4 0","output":"2.00"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":4,"chapterId":"tiac-c4","chapterTitle":"几何问题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t4-10","seq":10,"code":"训练4-10","title":"半平面交","type":"习题","knowledge":"几何","tags":["计算几何","半平面交","凸多边形"],"description":"给定若干个半平面，每个半平面由 ax + by + c ≥ 0 表示。判断所有半平面的交集（半平面交）是否非空。\n可用凸多边形裁剪法：从一个足够大的凸多边形开始，依次用每个半平面裁剪。","input":"第一行一个整数 m；接下来 m 行，每行三个整数 a b c（表示 ax + by + c ≥ 0）。","output":"一行，交集非空输出 yes，否则输出 no。","samples":[{"input":"3\n1 0 0\n0 1 0\n-1 -1 2","output":"yes"},{"input":"2\n1 0 -1\n-1 0 0","output":"no"}],"limits":"1 ≤ m ≤ 10⁴，|a|, |b|, |c| ≤ 10⁶","testcases":[{"input":"3\n1 0 0\n0 1 0\n-1 -1 2","expected_output":"yes"},{"input":"2\n1 0 -1\n-1 0 0","expected_output":"no"},{"input":"4\n1 0 0\n-1 0 1\n0 1 0\n0 -1 1","expected_output":"yes"},{"input":"3\n1 0 0\n-1 0 0\n0 1 0","expected_output":"yes"},{"input":"3\n1 0 0\n0 1 0\n-1 -1 -1","expected_output":"no"}]});
+problems.push({"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-1","seq":1,"code":"训练5-1","title":"图的DFS遍历","type":"例题","knowledge":"图遍历","tags":["图","DFS","遍历"],"description":"给定一个 n 个顶点 m 条边的无向图（顶点编号 1~n），从顶点 1 开始进行深度优先遍历。\n访问规则：每个顶点的邻接点按编号升序访问；若还有未访问顶点，则从编号最小的未访问顶点继续。输出访问顺序。","input":"第一行两个整数 n 和 m；接下来 m 行，每行两个整数 u v，表示一条无向边。","output":"一行，DFS 访问顺序（空格分隔）。","samples":[{"input":"5 4\n1 2\n1 3\n2 4\n2 5","output":"1 2 4 5 3"},{"input":"4 2\n1 2\n3 4","output":"1 2 3 4"}],"limits":"1 ≤ n, m ≤ 10⁵","testcases":[{"input":"5 4\n1 2\n1 3\n2 4\n2 5","expected_output":"1 2 4 5 3"},{"input":"4 2\n1 2\n3 4","expected_output":"1 2 3 4"},{"input":"1 0","expected_output":"1"},{"input":"3 2\n1 3\n1 2","expected_output":"1 2 3"},{"input":"6 5\n1 2\n2 3\n3 4\n4 5\n5 6","expected_output":"1 2 3 4 5 6"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-2","seq":2,"code":"训练5-2","title":"拓扑排序","type":"例题","knowledge":"DAG","tags":["图","拓扑排序","DAG"],"description":"给定一个 n 个顶点 m 条边的有向无环图（DAG），输出其字典序最小的拓扑排序序列。\n拓扑排序：每次选择当前入度为 0 且编号最小的顶点输出（可用优先队列/小根堆实现 Kahn 算法）。题目保证有解。","input":"第一行两个整数 n 和 m；接下来 m 行，每行两个整数 u v，表示有向边 u → v。","output":"一行，字典序最小的拓扑序列（空格分隔）。","samples":[{"input":"4 4\n1 2\n1 3\n2 4\n3 4","output":"1 2 3 4"},{"input":"3 2\n3 1\n3 2","output":"3 1 2"}],"limits":"1 ≤ n, m ≤ 10⁵，保证 DAG","testcases":[{"input":"4 4\n1 2\n1 3\n2 4\n3 4","expected_output":"1 2 3 4"},{"input":"3 2\n3 1\n3 2","expected_output":"3 1 2"},{"input":"2 1\n1 2","expected_output":"1 2"},{"input":"5 4\n1 4\n2 4\n4 5\n3 5","expected_output":"1 2 3 4 5"},{"input":"4 3\n2 1\n2 3\n3 4","expected_output":"2 1 3 4"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-3","seq":3,"code":"训练5-3","title":"最短路径Dijkstra","type":"例题","knowledge":"最短路","tags":["图","Dijkstra","最短路"],"description":"给定一个 n 个顶点 m 条边的无向带权图（顶点编号 1~n，边权非负），求从顶点 1 出发到每个顶点的最短距离。\n使用 Dijkstra 算法；不可达的顶点输出 -1。","input":"第一行两个整数 n 和 m；接下来 m 行，每行三个整数 u v w，表示一条无向边，权为 w。","output":"一行 n 个数：1 到各顶点的最短距离（1 到自身为 0，不可达为 -1）。","samples":[{"input":"3 3\n1 2 5\n2 3 2\n1 3 9","output":"0 5 7"},{"input":"3 3\n1 2 1\n1 3 10\n2 3 2","output":"0 1 3"}],"limits":"1 ≤ n, m ≤ 10⁵，0 ≤ w ≤ 10⁹","testcases":[{"input":"3 3\n1 2 5\n2 3 2\n1 3 9","expected_output":"0 5 7"},{"input":"3 3\n1 2 1\n1 3 10\n2 3 2","expected_output":"0 1 3"},{"input":"2 1\n1 2 7","expected_output":"0 7"},{"input":"4 3\n1 2 1\n2 3 2\n3 4 3","expected_output":"0 1 3 6"},{"input":"4 5\n1 2 2\n1 3 1\n3 2 1\n2 4 5\n3 4 10","expected_output":"0 2 1 7"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-4","seq":4,"code":"训练5-4","title":"Floyd算法","type":"例题","knowledge":"全源最短路","tags":["图","Floyd","全源最短路"],"description":"给定一个 n 个顶点的有向带权图的邻接矩阵（-1 表示没有直接边，非负权），输出每对顶点之间的最短距离矩阵。\n使用 Floyd-Warshall 算法：d[i][j] = min(d[i][j], d[i][k] + d[k][j])；不可达输出 -1。","input":"第一行一个整数 n；接下来 n 行，每行 n 个整数，为邻接矩阵（对角线上为 0）。","output":"n 行，每行 n 个数，为最短距离矩阵（不可达为 -1）。","samples":[{"input":"2\n0 3\n3 0","output":"0 3\n3 0"},{"input":"3\n0 1 -1\n1 0 2\n-1 2 0","output":"0 1 3\n1 0 2\n3 2 0"}],"limits":"1 ≤ n ≤ 50，|w| ≤ 10⁵","testcases":[{"input":"2\n0 3\n3 0","expected_output":"0 3\n3 0"},{"input":"3\n0 1 -1\n1 0 2\n-1 2 0","expected_output":"0 1 3\n1 0 2\n3 2 0"},{"input":"3\n0 2 9\n2 0 1\n9 1 0","expected_output":"0 2 3\n2 0 1\n3 1 0"},{"input":"4\n0 1 -1 -1\n-1 0 1 -1\n-1 -1 0 1\n-1 -1 -1 0","expected_output":"0 1 2 3\n-1 0 1 2\n-1 -1 0 1\n-1 -1 -1 0"},{"input":"1\n0","expected_output":"0"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-5","seq":5,"code":"训练5-5","title":"最小生成树Kruskal","type":"例题","knowledge":"生成树","tags":["图","Kruskal","最小生成树"],"description":"给定一个 n 个顶点 m 条边的无向带权图，求其最小生成树（MST）的总权值；若图不连通，输出 -1。\n使用 Kruskal 算法（按边权排序 + 并查集）。","input":"第一行两个整数 n 和 m；接下来 m 行，每行三个整数 u v w，表示一条无向边，权为 w。","output":"一行，最小生成树总权值；图不连通输出 -1。","samples":[{"input":"4 5\n1 2 1\n2 3 2\n3 4 3\n1 4 4\n2 4 5","output":"6"},{"input":"3 1\n1 2 1","output":"-1"}],"limits":"1 ≤ n, m ≤ 10⁵，|w| ≤ 10⁹","testcases":[{"input":"4 5\n1 2 1\n2 3 2\n3 4 3\n1 4 4\n2 4 5","expected_output":"6"},{"input":"3 1\n1 2 1","expected_output":"-1"},{"input":"3 3\n1 2 5\n2 3 5\n1 3 7","expected_output":"10"},{"input":"2 1\n1 2 9","expected_output":"9"},{"input":"5 6\n1 2 3\n1 3 1\n2 3 2\n2 4 4\n3 4 5\n4 5 2","expected_output":"9"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-6","seq":6,"code":"训练5-6","title":"二分图判定","type":"习题","knowledge":"二分图","tags":["图","二分图","染色"],"description":"给定一个 n 个顶点 m 条边的无向图，判断它是否为二分图。\n二分图：顶点可分成两部分，使得所有边都连接不同部分的顶点。可用 BFS/DFS 染色法判定（相邻点必须异色，矛盾则不是二分图）。","input":"第一行两个整数 n 和 m；接下来 m 行，每行两个整数 u v，表示一条无向边。","output":"一行，是二分图输出 yes，否则输出 no。","samples":[{"input":"4 4\n1 2\n2 3\n3 4\n4 1","output":"yes"},{"input":"3 3\n1 2\n2 3\n3 1","output":"no"}],"limits":"1 ≤ n, m ≤ 10⁵","testcases":[{"input":"4 4\n1 2\n2 3\n3 4\n4 1","expected_output":"yes"},{"input":"3 3\n1 2\n2 3\n3 1","expected_output":"no"},{"input":"2 1\n1 2","expected_output":"yes"},{"input":"5 4\n1 2\n2 3\n3 1\n4 5","expected_output":"no"},{"input":"6 5\n1 2\n2 3\n3 4\n4 5\n5 6","expected_output":"yes"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-7","seq":7,"code":"训练5-7","title":"欧拉路径","type":"习题","knowledge":"欧拉","tags":["图","欧拉路径","判定"],"description":"给定一个 n 个顶点 m 条边的无向图，判断是否存在欧拉路径（一笔画）：经过每条边恰好一次。\n判定条件：去掉孤立点后图连通，且奇度顶点的个数为 0（欧拉回路）或 2（欧拉路径）。","input":"第一行两个整数 n 和 m；接下来 m 行，每行两个整数 u v，表示一条无向边。","output":"一行，存在欧拉路径输出 yes，否则输出 no。","samples":[{"input":"4 4\n1 2\n2 3\n3 4\n4 1","output":"yes"},{"input":"4 2\n1 2\n3 4","output":"no"}],"limits":"1 ≤ n, m ≤ 10⁵","testcases":[{"input":"4 4\n1 2\n2 3\n3 4\n4 1","expected_output":"yes"},{"input":"4 2\n1 2\n3 4","expected_output":"no"},{"input":"4 4\n1 2\n2 3\n3 1\n3 4","expected_output":"yes"},{"input":"4 5\n1 2\n2 3\n3 1\n4 2\n4 1","expected_output":"yes"},{"input":"2 1\n1 2","expected_output":"yes"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-8","seq":8,"code":"训练5-8","title":"强连通分量","type":"习题","knowledge":"Tarjan","tags":["图","强连通分量","Tarjan"],"description":"给定一个 n 个顶点 m 条边的有向图，求强连通分量（SCC）的个数。\n强连通分量：任意两点互相可达的极大顶点子集。可用 Tarjan 或 Kosaraju 算法。","input":"第一行两个整数 n 和 m；接下来 m 行，每行两个整数 u v，表示有向边 u → v。","output":"一行，强连通分量个数。","samples":[{"input":"3 3\n1 2\n2 3\n3 1","output":"1"},{"input":"3 2\n1 2\n2 3","output":"3"}],"limits":"1 ≤ n, m ≤ 10⁵","testcases":[{"input":"3 3\n1 2\n2 3\n3 1","expected_output":"1"},{"input":"3 2\n1 2\n2 3","expected_output":"3"},{"input":"4 4\n1 2\n2 1\n3 4\n4 3","expected_output":"2"},{"input":"2 2\n1 2\n2 1","expected_output":"1"},{"input":"5 5\n1 2\n2 3\n3 1\n3 4\n4 5","expected_output":"3"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-9","seq":9,"code":"训练5-9","title":"网络流最大流","type":"习题","knowledge":"流网络","tags":["图","网络流","最大流"],"description":"给定一个 n 个顶点 m 条边的有向网络（顶点 1 为源点，顶点 n 为汇点），每条边有非负容量，求从源点到汇点的最大流。\n可使用 Dinic 或 Edmonds-Karp 算法（BFS 找增广路）。","input":"第一行两个整数 n 和 m；接下来 m 行，每行三个整数 u v c，表示有向边 u → v 的容量为 c。","output":"一行，最大流的值。","limits":"1 ≤ n ≤ 100, 1 ≤ m ≤ 10⁴，0 ≤ c ≤ 10⁹","testcases":[{"input":"4 5\n1 2 3\n1 3 2\n2 3 1\n2 4 2\n3 4 3","expected_output":"5"},{"input":"3 3\n1 2 4\n2 3 5\n1 3 2","expected_output":"6"},{"input":"2 1\n1 2 7","expected_output":"7"},{"input":"4 5\n1 2 10\n1 3 10\n2 3 5\n2 4 10\n3 4 10","expected_output":"20"},{"input":"5 6\n1 2 4\n1 3 3\n2 3 2\n2 4 4\n3 4 2\n4 5 6","expected_output":"6"}],"samples":[{"input":"4 5\n1 2 3\n1 3 2\n2 3 1\n2 4 2\n3 4 3","output":"5"},{"input":"3 3\n1 2 4\n2 3 5\n1 3 2","output":"6"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":5,"chapterId":"tiac-c5","chapterTitle":"图论算法与模型","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t5-10","seq":10,"code":"训练5-10","title":"费用流","type":"习题","knowledge":"费用流","tags":["图","费用流","最小费用最大流"],"description":"给定一个 n 个顶点 m 条边的有向网络（顶点 1 为源点，顶点 n 为汇点），每条边有容量和单位费用。\n求在最大流前提下，总费用最小的方案，输出最小总费用。使用 SPFA 增广的最短路费用流（MCMF）。","input":"第一行两个整数 n 和 m；接下来 m 行，每行四个整数 u v c w，表示有向边 u → v：容量 c、单位费用 w。","output":"一行，最大流的最小总费用。","limits":"1 ≤ n ≤ 100, 1 ≤ m ≤ 10⁴，0 ≤ c ≤ 10⁹，|w| ≤ 10⁴","testcases":[{"input":"3 3\n1 2 2 1\n2 3 2 2\n1 3 1 10","expected_output":"16"},{"input":"3 3\n1 2 1 3\n1 3 1 4\n2 3 1 2","expected_output":"9"},{"input":"2 1\n1 2 3 5","expected_output":"15"},{"input":"4 5\n1 2 2 1\n1 3 2 2\n2 4 2 1\n3 4 2 1\n2 3 1 1","expected_output":"10"},{"input":"4 4\n1 2 3 1\n2 4 3 1\n1 3 2 1\n3 4 2 1","expected_output":"10"}],"samples":[{"input":"3 3\n1 2 2 1\n2 3 2 2\n1 3 1 10","output":"16"},{"input":"2 1\n1 2 3 5","output":"15"}]});
+problems.push({"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-1","seq":1,"code":"训练6-1","title":"KMP字符串匹配","type":"例题","knowledge":"字符串","tags":["字符串","KMP","匹配"],"description":"给定文本串 T 和模式串 P，求 P 在 T 中第一次出现的位置（1-based）；若未出现输出 -1。\n要求使用 KMP 算法（前缀函数优化失配跳转），复杂度 O(|T| + |P|)。","input":"两行：第一行为文本串 T，第二行为模式串 P（均只含小写字母，长度 ≤ 10⁶）。","output":"一行，首次出现位置或 -1。","samples":[{"input":"ababa\naba","output":"1"},{"input":"hello\nll","output":"3"}],"limits":"|T|, |P| ≤ 10⁶","testcases":[{"input":"ababa\naba","expected_output":"1"},{"input":"hello\nll","expected_output":"3"},{"input":"abc\nxyz","expected_output":"-1"},{"input":"aaaa\naa","expected_output":"1"},{"input":"abcabc\nbcab","expected_output":"2"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-2","seq":2,"code":"训练6-2","title":"Trie字典树","type":"例题","knowledge":"字符串","tags":["字符串","Trie","字典树"],"description":"给定 n 个单词和 q 个查询，对每个查询前缀 p，输出有多少个单词以 p 为前缀。\n将单词插入 Trie 字典树，每个节点记录经过次数即可 O(len) 回答查询。","input":"第一行两个整数 n 和 q；第二行 n 个单词；第三行 q 个查询前缀。","output":"q 行，每行为对应前缀匹配的单词个数。","samples":[{"input":"4 4\napple app apply banana\napp ap ban z","output":"3\n3\n1\n0"},{"input":"3 1\na aa aaa\na","output":"3"}],"limits":"1 ≤ n, q ≤ 10⁵，单词/前缀长度 ≤ 20","testcases":[{"input":"4 4\napple app apply banana\napp ap ban z","expected_output":"3\n3\n1\n0"},{"input":"3 1\na aa aaa\na","expected_output":"3"},{"input":"2 2\nhello world\nhe wo","expected_output":"1\n1"},{"input":"3 3\ntest tester testing\ntest testing x","expected_output":"3\n1\n0"},{"input":"3 1\na b c\nd","expected_output":"0"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-3","seq":3,"code":"训练6-3","title":"AC自动机","type":"例题","knowledge":"字符串","tags":["字符串","AC自动机","多模式匹配"],"description":"给定 n 个模式串和一个文本串，统计文本串中出现了多少个不同的模式串（出现一次即计数，去重）。\n多模式匹配可使用 AC 自动机（Trie + 失配指针）在 O(|文本| + 总模式长度) 内完成。","input":"第一行一个整数 n；第二行 n 个模式串；第三行一个文本串。","output":"一行，文本串中出现的不同模式串个数。","limits":"1 ≤ n ≤ 10⁴，模式串/文本长度 ≤ 10⁵","testcases":[{"input":"4\nhe she hers his\nushers","expected_output":"3"},{"input":"3\na ab abc\nxab","expected_output":"2"},{"input":"1\naa\naaa","expected_output":"1"},{"input":"2\ncat dog\ncatdog","expected_output":"2"},{"input":"3\na b c\nxyz","expected_output":"0"}],"samples":[{"input":"4\nhe she hers his\nushers","output":"3"},{"input":"3\na ab abc\nxab","output":"2"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-4","seq":4,"code":"训练6-4","title":"后缀数组","type":"例题","knowledge":"字符串","tags":["字符串","后缀数组","排序"],"description":"给定一个字符串，输出其后缀数组：所有后缀按字典序排序后，各后缀的起始位置（1-based）。\n后缀数组（Suffix Array）是字符串处理的核心数据结构，可用倍增法 O(n log n) 构建。","input":"一行，一个只含小写字母的字符串（长度 ≤ 100）。","output":"一行，n 个整数：按字典序排列的后缀起始位置（空格分隔）。","samples":[{"input":"banana","output":"6 4 2 1 5 3"},{"input":"abc","output":"1 2 3"}],"limits":"字符串长度 ≤ 100","testcases":[{"input":"banana","expected_output":"6 4 2 1 5 3"},{"input":"abc","expected_output":"1 2 3"},{"input":"aaaa","expected_output":"4 3 2 1"},{"input":"cba","expected_output":"3 2 1"},{"input":"abab","expected_output":"3 1 4 2"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-5","seq":5,"code":"训练6-5","title":"博弈论SG函数","type":"例题","knowledge":"博弈论","tags":["博弈论","Nim","异或"],"description":"经典的 Nim 游戏：有 n 堆石子，每堆石子数量已知。两名玩家轮流操作，每次可以从任意一堆中取走任意正整数个石子，无法操作者输。\n判断先手是否必胜：先手必胜当且仅当所有堆数量的异或和不为 0。","input":"第一行一个整数 n；第二行 n 个整数，为各堆石子数量。","output":"一行，先手必胜输出 yes，否则输出 no。","samples":[{"input":"3\n1 2 3","output":"no"},{"input":"3\n3 4 5","output":"yes"}],"limits":"1 ≤ n ≤ 10⁵，石子数 ≤ 10⁹","testcases":[{"input":"3\n1 2 3","expected_output":"no"},{"input":"3\n3 4 5","expected_output":"yes"},{"input":"1\n1","expected_output":"yes"},{"input":"2\n5 5","expected_output":"no"},{"input":"3\n1 2 4","expected_output":"yes"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-6","seq":6,"code":"训练6-6","title":"状态压缩DP","type":"习题","knowledge":"DP","tags":["DP","状态压缩","TSP"],"description":"旅行商问题（TSP）：有 n 个城市（编号 0~n−1，给出整数坐标），商人从城市 0 出发，访问每个城市恰好一次后回到城市 0，求最短总路程。\n使用状态压缩 DP：dp[mask][i] 表示已访问集合 mask 且当前在城市 i 的最短距离，n ≤ 15。输出保留两位小数。","input":"第一行一个整数 n；接下来 n 行，每行两个整数 x y（城市坐标）。","output":"一行，最短总路程，保留两位小数。","samples":[{"input":"3\n0 0\n1 0\n0 1","output":"3.41"},{"input":"2\n0 0\n3 4","output":"10.00"}],"limits":"1 ≤ n ≤ 15，|x|, |y| ≤ 10⁴","testcases":[{"input":"3\n0 0\n1 0\n0 1","expected_output":"3.41"},{"input":"2\n0 0\n3 4","expected_output":"10.00"},{"input":"4\n0 0\n1 0\n1 1\n0 1","expected_output":"4.00"},{"input":"3\n0 0\n2 0\n0 2","expected_output":"6.83"},{"input":"1\n5 5","expected_output":"0.00"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-7","seq":7,"code":"训练6-7","title":"树形DP","type":"习题","knowledge":"DP","tags":["DP","树形DP","最大独立集"],"description":"“没有上司的舞会”：有 n 名职员构成一棵树（根为 1），每个职员有一个快乐值。如果某个职员参加舞会，那么他的直接下属不能参加。\n求能获得的最大快乐值总和（即树的最大权独立集）。","input":"第一行一个整数 n；第二行 n 个整数（各职员的快乐值）；接下来 n−1 行，每行两个整数 u v，表示 u 是 v 的上司（树边）。","output":"一行，最大快乐值总和。","limits":"1 ≤ n ≤ 10⁵，|快乐值| ≤ 10⁶","testcases":[{"input":"3\n5 5 5\n1 2\n1 3","expected_output":"10"},{"input":"2\n10 1\n1 2","expected_output":"10"},{"input":"5\n1 2 3 4 5\n1 2\n2 3\n3 4\n4 5","expected_output":"9"},{"input":"4\n100 1 1 1\n1 2\n1 3\n1 4","expected_output":"100"},{"input":"6\n10 20 30 40 50 60\n1 2\n1 3\n2 4\n2 5\n3 6","expected_output":"160"}],"samples":[{"input":"3\n5 5 5\n1 2\n1 3","output":"10"},{"input":"2\n10 1\n1 2","output":"10"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-8","seq":8,"code":"训练6-8","title":"数位DP","type":"习题","knowledge":"DP","tags":["DP","数位DP","计数"],"description":"统计 1 到 n 之间不包含数字 4 的整数个数。\n数位 DP：按位枚举数字，用状态 f(pos, limit) 记录“当前处理到第 pos 位、是否受上界限制”时的合法数量。n ≤ 10⁶。","input":"一行一个正整数 n。","output":"一行，1~n 中不含数字 4 的整数个数。","samples":[{"input":"10","output":"9"},{"input":"40","output":"35"}],"limits":"1 ≤ n ≤ 10⁶","testcases":[{"input":"10","expected_output":"9"},{"input":"4","expected_output":"3"},{"input":"100","expected_output":"81"},{"input":"1","expected_output":"1"},{"input":"40","expected_output":"35"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-9","seq":9,"code":"训练6-9","title":"莫队算法","type":"习题","knowledge":"离线查询","tags":["离线查询","莫队","区间计数"],"description":"给定一个长度为 n 的数组和 m 个区间查询，对每个查询 [l, r] 输出该区间内不同数值的个数。\n莫队算法：对所有查询离线排序（分块 + 奇偶优化），用双指针移动维护桶计数，复杂度 O((n+m)√n)。","input":"第一行一个整数 n；第二行 n 个整数；第三行一个整数 m；接下来 m 行，每行两个整数 l r（1 ≤ l ≤ r ≤ n）。","output":"m 行，每行为对应区间内不同数值的个数。","limits":"1 ≤ n, m ≤ 10⁵，|ai| ≤ 10⁹","testcases":[{"input":"5\n1 2 1 3 2\n3\n1 3\n2 5\n1 5","expected_output":"2\n3\n3"},{"input":"3\n5 5 5\n2\n1 3\n1 1","expected_output":"1\n1"},{"input":"4\n1 2 3 4\n2\n1 4\n2 3","expected_output":"4\n2"},{"input":"6\n1 1 2 2 3 3\n2\n1 6\n3 4","expected_output":"3\n1"},{"input":"1\n7\n1\n1 1","expected_output":"1"}],"samples":[{"input":"5\n1 2 1 3 2\n3\n1 3\n2 5\n1 5","output":"2\n3\n3"},{"input":"3\n5 5 5\n2\n1 3\n1 1","output":"1\n1"}]},
+{"book":"tiac","bookTitle":"算法竞赛入门经典 · 训练指南","chapter":6,"chapterId":"tiac-c6","chapterTitle":"更多算法专题","timeLimit":1,"memoryLimit":50,"correctHash":"","id":"t6-10","seq":10,"code":"训练6-10","title":"分块算法","type":"习题","knowledge":"分块","tags":["分块","区间加","区间和"],"description":"给定一个长度为 n 的数组，支持两种操作：\n· A l r x：区间 [l, r] 内每个元素加上 x；\n· Q l r：查询区间 [l, r] 的元素和。\n使用分块（Block）算法：将数组分成 √n 块，整块打懒标记、散块暴力更新，复杂度 O(√n) 每次。","input":"第一行一个整数 n；第二行 n 个整数；第三行一个整数 m；接下来 m 行，每行一个操作（A l r x 或 Q l r）。","output":"每个 Q 操作输出一行区间和。","limits":"1 ≤ n, m ≤ 10⁵，|ai|, |x| ≤ 10⁹（区间和可能超过 32 位）","testcases":[{"input":"5\n1 2 3 4 5\n3\nQ 1 5\nA 1 3 1\nQ 2 4","expected_output":"15\n11"},{"input":"4\n1 1 1 1\n2\nA 1 4 2\nQ 1 4","expected_output":"12"},{"input":"2\n10 20\n1\nQ 1 2","expected_output":"30"},{"input":"3\n1 2 3\n2\nA 2 2 5\nQ 1 3","expected_output":"11"},{"input":"5\n5 5 5 5 5\n2\nA 1 5 -1\nQ 1 5","expected_output":"20"}],"samples":[{"input":"5\n1 2 3 4 5\n3\nQ 1 5\nA 1 3 1\nQ 2 4","output":"15\n11"},{"input":"4\n1 1 1 1\n2\nA 1 4 2\nQ 1 4","output":"12"}]});
 </script>
 <script>
 (function () {
@@ -681,8 +804,8 @@ function toast(msg) {
 /* ==================== 书籍 / 章节 / 题目 索引 ==================== */
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
-  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6366f1', color2: '#8b5cf6', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~3 章共 30 道例题与习题。' },
-  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#0ea5e9', color2: '#10b981', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~3 章共 30 道例题与习题。' }
+  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#c9a84c', color2: '#dbb95c', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~8 章共 60 道例题与习题。' },
+  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#2d7d46', color2: '#3aa05c', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }
 
@@ -719,13 +842,13 @@ function getCode(id) { try { return localStorage.getItem(K_CODE + id) || ''; } c
 function setCode(id, code) { try { localStorage.setItem(K_CODE + id, code); } catch (e) {} }
 
 /* ==================== 明暗主题 ==================== */
-let theme = (function () { try { return localStorage.getItem(K_THEME) || 'light'; } catch (e) { return 'light'; } })();
+let theme = (function () { try { return localStorage.getItem(K_THEME) || 'dark'; } catch (e) { return 'dark'; } })();
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', theme);
   const btn = $('#themeToggle');
   if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
   try { localStorage.setItem(K_THEME, theme); } catch (e) {}
-  if (window.editor) window.editor.setOption('theme', theme === 'dark' ? 'dracula' : 'eclipse');
+  if (window.editor) window.editor.setOption('theme', theme === 'dark' ? 'aoapc-dark' : 'eclipse');
 }
 
 /* ==================== 哈希路由 ==================== */
@@ -965,7 +1088,7 @@ function problemDescHtml(p) {
   const ch = chapterOf(p.chapterId);
   const solved = isSolved(p.id);
   const paras = p.description.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-  const hues = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+  const hues = ['#c9a84c', '#dbb95c', '#2d7d46', '#3aa05c', '#7fb069', '#a8b5c0'];
   const tags = p.tags.map(function (t, i) {
     const c = hues[i % hues.length];
     return '<i class="tag" style="background:' + c + '1a;color:' + c + '">' + esc(t) + '</i>';
@@ -1220,6 +1343,104 @@ function markAsCorrect() {
   toast('✅ 已标记当前代码为参考实现（SHA-256: ' + h.slice(0, 12) + '…）');
 }
 
+
+/* ==================== 可调节面板（拖拽 + 持久化） ==================== */
+const LAYOUT_KEY = 'aoapc_layout';
+let layout = { sideW: 280, topPct: 45, judgeH: 200, judgeCollapsed: false };
+try { Object.assign(layout, JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}')); } catch (e) {}
+function applyLayout() {
+  const st = document.documentElement.style;
+  st.setProperty('--side-w', layout.sideW + 'px');
+  st.setProperty('--top-pct', layout.topPct + '%');
+  st.setProperty('--judge-h', layout.judgeH + 'px');
+  const jp = $('#judgePanel');
+  if (jp) jp.classList.toggle('collapsed', !!layout.judgeCollapsed);
+  updateJudgeToggleIcon();
+}
+function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) {} }
+function showResizeTip(e, text) {
+  const tip = $('#resizeTip');
+  if (!tip) return;
+  tip.textContent = text;
+  tip.style.left = Math.min(e.clientX + 16, window.innerWidth - 190) + 'px';
+  tip.style.top = Math.max(e.clientY - 36, 4) + 'px';
+  tip.classList.add('show');
+}
+function bindResizeStart(el, onMove, onDone) {
+  if (!el) return;
+  el.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    document.body.classList.add('resizing');
+    const move = function (ev) { onMove(ev); };
+    const up = function () {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      document.body.classList.remove('resizing');
+      const tip = $('#resizeTip');
+      if (tip) tip.classList.remove('show');
+      if (onDone) onDone();
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
+}
+function initResizers() {
+  /* 左侧边栏宽度（180~450px，默认 280） */
+  bindResizeStart($('#sideDivider'), function (ev) {
+    layout.sideW = Math.max(180, Math.min(450, ev.clientX));
+    document.documentElement.style.setProperty('--side-w', layout.sideW + 'px');
+    showResizeTip(ev, '侧栏宽度 ' + layout.sideW + 'px');
+  }, saveLayout);
+  /* 描述区 / 编辑区上下占比（20%~80%，默认 45%） */
+  bindResizeStart($('#vDivider'), function (ev) {
+    const panel = $('#problemPanel');
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const pct = Math.max(20, Math.min(80, (ev.clientY - rect.top) / rect.height * 100));
+    layout.topPct = Math.round(pct);
+    document.documentElement.style.setProperty('--top-pct', layout.topPct + '%');
+    showResizeTip(ev, '描述区 ' + layout.topPct + '% · 编辑区 ' + (100 - layout.topPct) + '%');
+  }, saveLayout);
+  /* 评测区高度（100~400px，默认 200；拖拽条在评测区上方，向上拖为增高） */
+  const jd = $('#judgeDrag');
+  if (jd) {
+    jd.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      const startY = e.clientY, startH = layout.judgeH;
+      document.body.classList.add('resizing');
+      const move = function (ev) {
+        const h = Math.max(100, Math.min(400, startH + (startY - ev.clientY)));
+        layout.judgeH = Math.round(h);
+        document.documentElement.style.setProperty('--judge-h', layout.judgeH + 'px');
+        showResizeTip(ev, '评测区高度 ' + layout.judgeH + 'px');
+      };
+      const up = function () {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        document.body.classList.remove('resizing');
+        const tip = $('#resizeTip');
+        if (tip) tip.classList.remove('show');
+        saveLayout();
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  }
+}
+function toggleJudge(collapsed) {
+  layout.judgeCollapsed = collapsed;
+  const jp = $('#judgePanel');
+  if (jp) jp.classList.toggle('collapsed', collapsed);
+  updateJudgeToggleIcon();
+  saveLayout();
+}
+function updateJudgeToggleIcon() {
+  const b = $('#judgeToggle');
+  if (!b) return;
+  b.textContent = layout.judgeCollapsed ? '▲' : '▼';
+  b.title = layout.judgeCollapsed ? '展开评测区' : '折叠评测区';
+}
+
 /* ==================== 运行（手动输入模式） ==================== */
 function toggleRunPanel(open) {
   const panel = $('#runPanel');
@@ -1345,6 +1566,7 @@ async function submitJudge() {
   const btn = $('#submitBtn');
   btn.disabled = true;
   btn.innerHTML = '⏳ 评测中…';
+  if (layout.judgeCollapsed) toggleJudge(false);
   const tcs = p.testcases || [];
   const compileOk = checkCompile(code);
   const codeH = sha256hex(code);
@@ -1511,7 +1733,7 @@ function bindGlobal() {
     updateStatusBar();
   });
   document.getElementById('markBtn').addEventListener('click', markAsCorrect);
-  document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); });
+  document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); if (layout.judgeCollapsed) toggleJudge(false); });
   document.getElementById('runCollapse').addEventListener('click', function () { toggleRunPanel(false); });
   document.getElementById('runExec').addEventListener('click', runExec);
   document.getElementById('submitBtn').addEventListener('click', submitJudge);
@@ -1530,6 +1752,8 @@ function bindGlobal() {
   });
   bindSearch();
   bindManualCompare();
+  initResizers();
+  document.getElementById('judgeToggle').addEventListener('click', function () { toggleJudge(!layout.judgeCollapsed); });
   if (typeof CodeMirror !== 'undefined') {
     CodeMirror.commands.autocomplete = function (cm) { cm.showHint({ hint: cxxHint }); };
   }
@@ -1539,6 +1763,7 @@ function bindGlobal() {
 
 function init() {
   applyTheme();
+  applyLayout();
   bindGlobal();
   const foot = $('#sideFoot');
   if (foot) foot.innerHTML = 'AOAPC OJ · 原型版（' + problems.length + ' 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化';

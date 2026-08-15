@@ -22,8 +22,8 @@ function toast(msg) {
 /* ==================== 书籍 / 章节 / 题目 索引 ==================== */
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
-  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6366f1', color2: '#8b5cf6', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~3 章共 30 道例题与习题。' },
-  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#0ea5e9', color2: '#10b981', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~3 章共 30 道例题与习题。' }
+  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#c9a84c', color2: '#dbb95c', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~8 章共 60 道例题与习题。' },
+  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#2d7d46', color2: '#3aa05c', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }
 
@@ -60,13 +60,13 @@ function getCode(id) { try { return localStorage.getItem(K_CODE + id) || ''; } c
 function setCode(id, code) { try { localStorage.setItem(K_CODE + id, code); } catch (e) {} }
 
 /* ==================== 明暗主题 ==================== */
-let theme = (function () { try { return localStorage.getItem(K_THEME) || 'light'; } catch (e) { return 'light'; } })();
+let theme = (function () { try { return localStorage.getItem(K_THEME) || 'dark'; } catch (e) { return 'dark'; } })();
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', theme);
   const btn = $('#themeToggle');
   if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
   try { localStorage.setItem(K_THEME, theme); } catch (e) {}
-  if (window.editor) window.editor.setOption('theme', theme === 'dark' ? 'dracula' : 'eclipse');
+  if (window.editor) window.editor.setOption('theme', theme === 'dark' ? 'aoapc-dark' : 'eclipse');
 }
 
 /* ==================== 哈希路由 ==================== */
