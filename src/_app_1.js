@@ -22,7 +22,7 @@ function toast(msg) {
 /* ==================== 书籍 / 章节 / 题目 索引 ==================== */
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
-  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6a1b9a', color2: '#6a1b9a', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~9 章共 91 道例题与习题。' },
+  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6a1b9a', color2: '#6a1b9a', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~9 章共 114 道例题与习题。' },
   { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#1565c0', color2: '#1565c0', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }

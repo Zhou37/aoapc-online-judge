@@ -20,7 +20,7 @@ console.log('SHA-256 实现与标准库对拍通过 ✅');
 
 let problems = [];
 eval(dataSrc.replace('const problems = [];', 'problems = [];'));
-if (problems.length !== 181) throw new Error('题目数量 = ' + problems.length + '（预期 181）');
+if (problems.length !== 204) throw new Error('题目数量 = ' + problems.length + '（预期 204）');
 problems.forEach(p => { if (!('correctHash' in p)) p.correctHash = ''; });
 const ids = new Set(), chapters = new Set(), books = new Set();
 let tcTotal = 0, sampleTotal = 0;
@@ -40,12 +40,12 @@ if (books.size !== 2) throw new Error('书籍数 = ' + books.size);
 if (chapters.size !== 15) throw new Error('章节数 = ' + chapters.size + '（预期 15）');
 const perCh = {};
 for (const p of problems) perCh[p.chapterId] = (perCh[p.chapterId] || 0) + 1;
-const expectPerCh = { 'aoapc2-c1': 10, 'aoapc2-c2': 10, 'aoapc2-c3': 10, 'aoapc2-c4': 15, 'aoapc2-c5': 9, 'aoapc2-c6': 14, 'aoapc2-c7': 11, 'aoapc2-c8': 11, 'aoapc2-c9': 31, 'tiac-c1': 10, 'tiac-c2': 10, 'tiac-c3': 10, 'tiac-c4': 10, 'tiac-c5': 10, 'tiac-c6': 10 };
+const expectPerCh = { 'aoapc2-c1': 10, 'aoapc2-c2': 10, 'aoapc2-c3': 10, 'aoapc2-c4': 15, 'aoapc2-c5': 9, 'aoapc2-c6': 14, 'aoapc2-c7': 11, 'aoapc2-c8': 11, 'aoapc2-c9': 54, 'tiac-c1': 10, 'tiac-c2': 10, 'tiac-c3': 10, 'tiac-c4': 10, 'tiac-c5': 10, 'tiac-c6': 10 };
 for (const [k, v] of Object.entries(expectPerCh)) {
   if (perCh[k] !== v) throw new Error('章节 ' + k + ' 题目数 = ' + perCh[k] + '（预期 ' + v + '）');
 }
-const newIds = ['c4-1','c4-15','c5-1','c5-9','c6-1','c6-14','c7-1','c7-11','c8-1','c8-11','c9-1','c9-31','t1-1','t1-10','t2-1','t2-10','t3-1','t3-10','t4-1','t4-10','t5-1','t5-10','t6-1','t6-10'];
+const newIds = ['c4-1','c4-15','c5-1','c5-9','c6-1','c6-14','c7-1','c7-11','c8-1','c8-11','c9-1','c9-54','t1-1','t1-10','t2-1','t2-10','t3-1','t3-10','t4-1','t4-10','t5-1','t5-10','t6-1','t6-10'];
 for (const id of newIds) if (!ids.has(id)) throw new Error('缺少新题 ' + id);
-console.log('OK：181 题 / ' + tcTotal + ' 测试点 / ' + sampleTotal + ' 样例 / ' + chapters.size + ' 章节 / ' + books.size + ' 本书');
+console.log('OK：204 题 / ' + tcTotal + ' 测试点 / ' + sampleTotal + ' 样例 / ' + chapters.size + ' 章节 / ' + books.size + ' 本书');
 console.log('章节分布：' + Object.entries(perCh).map(([k, v]) => k + '=' + v).join(' '));
 console.log('数据与脚本校验全部通过 ✅');
