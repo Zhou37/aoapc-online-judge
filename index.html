@@ -977,6 +977,56 @@ body.sb-collapsed #sidebar .sb-toggle { margin: 10px auto; }
   transform: translateY(-6px);
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(232, 168, 56, 0.25), 0 0 30px rgba(232, 168, 56, 0.15);
 }
+
+/* ==================== 细节微调 v6（渐变边框 + 按钮光晕 + 暖金点缀） ==================== */
+/* ---- 2.1 卡片渐变边框（1px，135° 暖金→深蓝渐变；mask 技法保留圆角） ---- */
+.glass, .book-card, .hs-card, .recent-card, .p-row, .ch-card, .stat-card, .stats-chapters, .sample, #judgePanel, .run-panel {
+  position: relative;
+  border: 1px solid transparent;
+}
+.glass::before, .book-card::before, .hs-card::before, .recent-card::before, .p-row::before,
+.ch-card::before, .stat-card::before, .stats-chapters::before, .sample::before, #judgePanel::before, .run-panel::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(232, 168, 56, 0.2), rgba(42, 74, 122, 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* 悬停时隐藏渐变环，让既有点亮边框（金色）生效 */
+.book-card:hover::before, .hs-card:hover::before, .recent-card:hover::before,
+.p-row:hover::before, .ch-card:hover::before {
+  opacity: 0;
+}
+/* ---- 2.2 主按钮金色光晕 ---- */
+.btn.primary {
+  box-shadow: 0 6px 16px rgba(232, 168, 56, 0.25), 0 0 20px rgba(232, 168, 56, 0.2);
+}
+.btn.primary:hover {
+  box-shadow: 0 6px 20px rgba(232, 168, 56, 0.35), 0 0 30px rgba(232, 168, 56, 0.35);
+}
+/* ---- 2.3 暖金点缀：标题 / 高亮 / 滚动条 ---- */
+.page-title { color: #f0d080; }
+::selection { background: rgba(232, 168, 56, 0.25); }
+::-webkit-scrollbar-thumb { background: #e8a838; }
+::-webkit-scrollbar-thumb:hover { background: #f0c060; }
+/* ---- 2.4 统计数字发光增强 ---- */
+.hs-value, .stat-big {
+  color: #f0d080;
+  text-shadow: 0 0 30px rgba(232, 168, 56, 0.2);
+}
+.hs-value.low { color: #f59e0b; text-shadow: 0 0 30px rgba(245, 158, 11, 0.25); }
+.hs-value.high { color: #2d8b46; text-shadow: 0 0 30px rgba(45, 139, 70, 0.25); }
+/* ---- 2.5 侧边栏选中章节：暖金底 + 3px 发光左边框 ---- */
+.side-ch.active {
+  background: rgba(232, 168, 56, 0.08);
+  border-left: 3px solid #e8a838;
+  box-shadow: inset 3px 0 6px -2px rgba(232, 168, 56, 0.45), 0 0 12px rgba(232, 168, 56, 0.12);
+}
 </style>
 </head>
 <body>
