@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AOAPC OJ · 算法竞赛经典题库（原型版）</title>
+<meta name="theme-color" content="#0b1120">
+<meta name="description" content="基于《算法竞赛入门经典》的本地刷题平台">
+<link rel="manifest" href="manifest.json">
+<title>AOAPC OJ · 算法竞赛经典题库</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css">
@@ -1126,6 +1129,62 @@ body.sb-collapsed #sidebar .sb-toggle { margin: 10px auto; }
 .heat-cell.lv3 { background: rgba(45, 139, 70, 0.7); }
 .heat-cell.lv4 { background: #2d8b46; }
 #statsChart { display: block; }
+
+/* ==================== 高级功能 v9（笔记 + 导入导出 + 计时模式 + PWA） ==================== */
+/* ---- 个人笔记 ---- */
+.note-sec { margin-top: 6px; }
+.note-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.note-editor {
+  width: 100%; min-height: 130px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--card-solid); color: var(--text);
+  font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; line-height: 1.6;
+  padding: 10px 12px; resize: vertical; outline: none;
+}
+.note-editor:focus { border-color: #e8a838; box-shadow: 0 0 0 3px rgba(232, 168, 56, 0.12); }
+.note-preview { border: 1px dashed rgba(232, 168, 56, 0.3); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--text-2); line-height: 1.7; }
+.note-preview h2, .note-preview h3, .note-preview h4 { color: #e8a838; margin: 8px 0 4px; }
+.note-preview code { background: rgba(232, 168, 56, 0.12); color: #f0d080; padding: 1px 5px; border-radius: 4px; }
+.note-preview ul { margin: 4px 0; padding-left: 20px; }
+.note-preview a { color: #e8a838; }
+.note-actions { display: flex; gap: 10px; margin-top: 10px; }
+/* ---- 导入选择弹层 ---- */
+.import-chooser { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; background: rgba(11, 17, 32, 0.6); backdrop-filter: blur(4px); }
+.import-box { padding: 20px 24px; max-width: 480px; width: 90%; }
+/* ---- 计时模式 ---- */
+.timer-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.tm-card { padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.tm-icon { font-size: 30px; }
+.tm-name { font-size: 16px; font-weight: 700; color: #f0d080; }
+.tm-desc { font-size: 12.5px; color: var(--text-3); line-height: 1.6; }
+.tm-card .btn { align-self: flex-start; }
+.tm-card select, .tm-card input {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card-solid); color: var(--text); font-size: 12.5px; outline: none; font-family: inherit;
+}
+#timerBar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+  padding: 8px 14px;
+  background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(232, 168, 56, 0.2);
+}
+#timerBar .tb-label { font-size: 12.5px; color: #e8a838; font-weight: 700; }
+#timerBar .tb-progress { font-size: 12.5px; color: #94a3b8; }
+#timerBar .tb-countdown { font-size: 22px; font-weight: 800; color: #b91c1c; font-family: "JetBrains Mono", Consolas, monospace; }
+#timerBar .tb-countdown.warn { animation: timerBlink 1s steps(2, start) infinite; }
+@keyframes timerBlink { to { visibility: hidden; } }
+#timerBar .tb-btns { display: flex; gap: 8px; }
+/* ---- PWA ---- */
+#installBanner {
+  position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%); z-index: 260;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 18px;
+  background: #162035; border: 1px solid rgba(232, 168, 56, 0.4); border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font-size: 13.5px; color: #e8e8e8;
+}
+#sbConn { width: 14px; text-align: left; font-size: 11px; flex: none; }
 </style>
 </head>
 <body>
@@ -1142,7 +1201,9 @@ body.sb-collapsed #sidebar .sb-toggle { margin: 10px auto; }
   <div class="top-actions">
     <button class="icon-btn" data-nav="#/history" title="做题记录" aria-label="做题记录">📋</button>
     <button class="icon-btn" data-nav="#/wrong" title="错题本" aria-label="错题本">📕</button>
+    <button class="icon-btn" data-nav="#/timer" title="计时模式" aria-label="计时模式">⏱️</button>
     <button class="icon-btn" data-nav="#/stats" title="统计仪表盘" aria-label="统计">📊</button>
+    <button class="icon-btn" data-nav="#/settings" title="设置" aria-label="设置">⚙️</button>
     <button class="icon-btn" id="themeToggle" title="切换明暗主题" aria-label="切换主题">🌙</button>
     <a class="icon-btn gh" href="#" title="GitHub（占位）" aria-label="GitHub">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -1229,9 +1290,25 @@ body.sb-collapsed #sidebar .sb-toggle { margin: 10px auto; }
     </div>
   </div>
 </main>
-<footer id="statusbar"><span id="sbLeft"></span><span id="sbCenter"></span><span id="sbRight"></span></footer>
+<footer id="statusbar"><span id="sbConn" title="在线状态"></span><span id="sbLeft"></span><span id="sbCenter"></span><span id="sbRight"></span></footer>
 <div id="toast"></div>
 <div id="resizeTip"></div>
+<div id="installBanner" class="install-banner hidden">
+  <span>📲 安装 AOAPC OJ 应用</span>
+  <button class="btn primary xs" id="installBtn">安装</button>
+  <button class="btn ghost xs" id="installClose">暂不</button>
+</div>
+<div id="importChooser" class="import-chooser hidden">
+  <div class="import-box glass">
+    <div style="font-size:15px;font-weight:700;margin-bottom:6px">📥 选择导入方式</div>
+    <div id="importInfo" style="font-size:12.5px;color:var(--text-3);margin-bottom:12px;line-height:1.6"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" id="importOverwrite">覆盖（完全替换）</button>
+      <button class="btn ghost" id="importMerge">合并（保留本地）</button>
+      <button class="btn ghost" id="importSkip">跳过（取消）</button>
+    </div>
+  </div>
+</div>
 <script>
 const problems = [];
 problems.push({"book":"aoapc2","bookTitle":"算法竞赛入门经典（第2版）","chapter":1,"chapterId":"aoapc2-c1","chapterTitle":"程序设计入门","timeLimit":1,"memoryLimit":50,"id":"p1-1","seq":1,"code":"例题1-1","title":"圆柱体的表面积","type":"例题","knowledge":"输入输出","tags":["数学","浮点数","输入输出"],"description":"输入底面半径 r 和高 h，计算圆柱体的表面积并输出。\n圆柱体由两个底面和一个侧面组成，表面积 S = 2πr² + 2πrh，其中 π 取 3.141592653589793。结果保留两位小数。","input":"一行，两个实数 r 和 h，分别表示圆柱体的底面半径和高，用空格分隔。","output":"一行，格式为 Area = X.XX，其中 X.XX 为保留两位小数的表面积。","samples":[{"input":"3.5 9","output":"Area = 274.89"},{"input":"1 1","output":"Area = 12.57"}],"limits":"0 < r, h ≤ 10⁴","testcases":[{"input":"1 1","expected_output":"Area = 12.57"},{"input":"3.5 9","expected_output":"Area = 274.89"},{"input":"0.5 0.5","expected_output":"Area = 3.14"},{"input":"10 10","expected_output":"Area = 1256.64"},{"input":"100 1","expected_output":"Area = 63460.17"}]},
@@ -1668,7 +1745,10 @@ const routes = [
   { re: /^#\/problem\/([^\/]+)\/?$/, fn: viewProblem },
   { re: /^#\/stats\/?$/, fn: viewStats },
   { re: /^#\/history\/?$/, fn: viewHistory },
-  { re: /^#\/wrong\/?$/, fn: viewWrong }
+  { re: /^#\/wrong\/?$/, fn: viewWrong },
+  { re: /^#\/timer\/?$/, fn: viewTimer },
+  { re: /^#\/timer-result\/?$/, fn: viewTimerResult },
+  { re: /^#\/settings\/?$/, fn: viewSettings }
 ];
 let current = { kind: 'home' };
 function router() {
@@ -1904,6 +1984,20 @@ function viewStats() {
     const days = Math.max(1, Math.floor((Date.now() - first) / 86400000) + 1);
     avgDaily = Math.round(totalSub / days * 10) / 10;
   }
+  /* 计时成绩（最近 10 次） */
+  const timerRows = (function () {
+    const trs = loadTimerResults().slice(0, 10);
+    if (!trs.length) return '<div class="list-empty" style="padding:16px">暂无计时成绩，去「⏱️ 计时模式」挑战一下吧</div>';
+    return trs.map(function (t) {
+      const d = new Date(t.date);
+      const acc = t.total ? Math.round(t.passed / t.total * 100) : 0;
+      const mm = Math.floor(t.timeUsed / 60000), ss = Math.round((t.timeUsed % 60000) / 1000);
+      return '<div class="stats-ch-row" data-nav="#/timer-result" style="cursor:pointer">' +
+        '<span class="stats-ch-name">' + esc(t.mode) + '</span>' +
+        '<span class="stats-ch-bar" style="flex:1"><i data-w="' + acc + '"></i></span>' +
+        '<span class="stats-ch-num">' + t.passed + '/' + t.total + ' · ' + mm + ':' + String(ss).padStart(2, '0') + ' · ' + (d.getMonth() + 1) + '/' + d.getDate() + '</span></div>';
+    }).join('');
+  })();
   /* 最近 30 天热力图 */
   const heatCells = [];
   for (let i = 29; i >= 0; i--) {
@@ -1938,6 +2032,7 @@ function viewStats() {
     '  </div>' +
     '  <div class="glass stats-chapters"><div style="font-size:16px;font-weight:700;margin-bottom:6px">📖 各章节进度 <span style="font-size:13px;color:var(--text-3);font-weight:400">（点击跳转到章节）</span></div>' + chRows + '</div>' +
     '  <div class="stats-books">' + bookCards + '</div>' +
+    '  <div class="glass stats-chapters"><div style="font-size:16px;font-weight:700;margin-bottom:6px">⏱️ 计时成绩 <span style="font-size:13px;color:var(--text-3);font-weight:400">（最近 10 次，点击查看成绩页）</span></div>' + timerRows + '</div>' +
     '</div>';
   renderSidebar();
   drawStatsChart();
@@ -2088,6 +2183,274 @@ function viewWrong() {
   if (cw) cw.addEventListener('click', function () {
     if (window.confirm('确定清空全部错题吗？')) { clearWrong(); viewWrong(); toast('错题本已清空'); }
   });
+  renderSidebar();
+  updateStatusBar();
+}
+
+/* ==================== 设置页（数据管理） ==================== */
+function viewSettings() {
+  current = { kind: 'settings' };
+  sbCollapsed = false; applySbCollapsed();
+  hideProblemPanel();
+  $('#view').innerHTML =
+    '<div class="page">' +
+    '  <div class="page-head glass">' +
+    '    <div class="page-title">⚙️ 设置</div>' +
+    '    <div class="page-sub">数据管理与个性化选项</div>' +
+    '  </div>' +
+    '  <div class="glass" style="padding:20px 24px">' +
+    '    <div style="font-size:16px;font-weight:700;margin-bottom:6px">💾 数据管理</div>' +
+    '    <div style="font-size:13px;color:var(--text-3);line-height:1.7;margin-bottom:14px">导出：将做题记录、错题本、笔记、代码导出为 JSON 文件（aoapc_backup_YYYY-MM-DD_HH-MM-SS.json）。导入：上传 JSON 恢复数据，提供覆盖/合并/跳过三种方式，导入前自动备份当前数据。</div>' +
+    '    <div style="display:flex;gap:10px;flex-wrap:wrap">' +
+    '      <button class="btn primary" id="exportBtn">📤 导出数据</button>' +
+    '      <button class="btn ghost" id="importBtn">📥 导入数据</button>' +
+    '      <button class="btn ghost" id="restoreBtn">♻ 恢复上次备份</button>' +
+    '      <input type="file" id="importFile" accept=".json,application/json" style="display:none">' +
+    '    </div>' +
+    '  </div>' +
+    '</div>';
+  const eb = $('#exportBtn');
+  if (eb) eb.addEventListener('click', exportData);
+  const ib = $('#importBtn'), file = $('#importFile');
+  if (ib && file) ib.addEventListener('click', function () { file.value = ''; file.click(); });
+  if (file) file.addEventListener('change', function () {
+    if (file.files && file.files[0]) importData(file.files[0]);
+  });
+  const rb = $('#restoreBtn');
+  if (rb) rb.addEventListener('click', function () {
+    if (window.confirm('确定恢复为上次备份的数据吗？当前数据将被覆盖。')) restoreBackup();
+  });
+  renderSidebar();
+  updateStatusBar();
+}
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = function () {
+    let data = null;
+    try { data = JSON.parse(reader.result); } catch (e) { data = null; }
+    if (!data || !data.version || String(data.version) !== '1.0') {
+      toast('❌ 数据格式无效，请检查文件内容');
+      return;
+    }
+    showImportChooser(data);
+  };
+  reader.readAsText(file);
+}
+
+/* ==================== 计时模式（竞赛模拟） ==================== */
+const K_TIMER_SESSION = 'aoapc_timer_session';
+const K_TIMER_RESULTS = 'aoapc_timer_results';
+const K_TIMER_LAST = 'aoapc_timer_last';
+let timerSession = null;
+let timerTick = null;
+function loadTimerResults() { try { const r = JSON.parse(localStorage.getItem(K_TIMER_RESULTS) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+function saveTimerResult(rec) {
+  const r = loadTimerResults();
+  r.unshift(rec);
+  if (r.length > 50) r.length = 50;
+  try { localStorage.setItem(K_TIMER_RESULTS, JSON.stringify(r)); } catch (e) {}
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function viewTimer() {
+  current = { kind: 'timer' };
+  sbCollapsed = false; applySbCollapsed();
+  hideProblemPanel();
+  const curCh = (current && current.problem) ? chapterOf(current.problem.chapterId) : ((current && current.chapterId) ? chapterOf(current.chapterId) : null);
+  const defaultCh = curCh ? curCh.id : 'aoapc2-c1';
+  const chOpts = CHAPTERS.slice().sort(function (a, b) { return (a.book === b.book ? a.num - b.num : (a.book < b.book ? -1 : 1)); }).map(function (c) {
+    return '<option value="' + c.id + '"' + (c.id === defaultCh ? ' selected' : '') + '>' + esc(bookOf(c.book).short) + ' · 第' + c.num + '章 ' + esc(c.title) + '（' + c.problems.length + '题）</option>';
+  }).join('');
+  $('#view').innerHTML =
+    '<div class="page">' +
+    '  <div class="page-head glass">' +
+    '    <div class="page-title">⏱️ 计时模式</div>' +
+    '    <div class="page-sub">竞赛模拟：限时做题，自动判题并生成成绩单</div>' +
+    '  </div>' +
+    '  <div class="timer-modes">' +
+    '    <div class="tm-card glass" id="tmRandom"><div class="tm-icon">🎯</div><div class="tm-name">随机 20 题</div><div class="tm-desc">从全部 ' + problems.length + ' 题中随机抽取 20 题，限时 60 分钟</div><button class="btn primary sm">开始</button></div>' +
+    '    <div class="tm-card glass" id="tmChapter"><div class="tm-icon">📚</div><div class="tm-name">本章测试</div><div class="tm-desc">所选章节全部题目，限时 = 题数 × 3 分钟（最少 30 分钟）</div>' +
+    '      <select id="tmChapterSel" style="width:100%;margin:8px 0">' + chOpts + '</select>' +
+    '      <button class="btn primary sm">开始</button></div>' +
+    '    <div class="tm-card glass" id="tmCustom"><div class="tm-icon">🎮</div><div class="tm-name">自定义</div><div class="tm-desc">自选题数与时间（5~50 题，10~180 分钟）</div>' +
+    '      <div style="display:flex;gap:10px;margin:8px 0;align-items:center;flex-wrap:wrap">' +
+    '        <label style="font-size:12.5px;color:var(--text-2)">题数 <input type="number" id="tmCount" min="5" max="50" value="10" style="width:64px"></label>' +
+    '        <label style="font-size:12.5px;color:var(--text-2)">时间(分) <input type="number" id="tmMinutes" min="10" max="180" value="30" style="width:64px"></label>' +
+    '      </div>' +
+    '      <button class="btn primary sm">开始</button></div>' +
+    '  </div>' +
+    '</div>';
+  const sel = $('#tmChapterSel'), countInput = $('#tmCount'), minInput = $('#tmMinutes');
+  const rnd = $('#tmRandom .btn'), chap = $('#tmChapter .btn'), cus = $('#tmCustom .btn');
+  if (rnd) rnd.addEventListener('click', function () {
+    startTimer('随机20题', shuffle(problems.map(function (p) { return p.id; })).slice(0, 20), 60, '🎯 随机20题');
+  });
+  if (chap) chap.addEventListener('click', function () {
+    const ch = chapterOf(sel.value);
+    if (!ch) return;
+    startTimer('本章测试', shuffle(ch.problems.map(function (p) { return p.id; })), Math.max(30, ch.problems.length * 3), '📚 本章测试 · ' + ch.title);
+  });
+  if (cus) cus.addEventListener('click', function () {
+    let cnt = parseInt(countInput.value, 10) || 10;
+    let mins = parseInt(minInput.value, 10) || 30;
+    cnt = Math.max(5, Math.min(50, cnt));
+    mins = Math.max(10, Math.min(180, mins));
+    startTimer('自定义', shuffle(problems.map(function (p) { return p.id; })).slice(0, cnt), mins, '🎮 自定义');
+  });
+  renderSidebar();
+  updateStatusBar();
+}
+function startTimer(mode, ids, minutes, label) {
+  timerSession = {
+    mode: mode, label: label,
+    problems: ids.map(function (id) { return { id: id, ok: null, submitted: false }; }),
+    total: ids.length, idx: 0, passed: 0,
+    start: Date.now(), duration: minutes * 60000, finished: false
+  };
+  try { localStorage.setItem(K_TIMER_SESSION, JSON.stringify(timerSession)); } catch (e) {}
+  renderTimerOverlay();
+  updateTimerBar();
+  if (timerTick) clearInterval(timerTick);
+  timerTick = setInterval(updateTimerBar, 1000);
+  go('#/problem/' + ids[0]);
+  toast('⏱️ 计时开始：' + label + ' · ' + minutes + ' 分钟');
+}
+function renderTimerOverlay() {
+  let bar = $('#timerBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'timerBar';
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML =
+    '<span class="tb-label" id="tbLabel"></span>' +
+    '<span class="tb-progress" id="tbProgress">进度：0/0 | 已通过：0</span>' +
+    '<span class="tb-countdown" id="tbCountdown">--:--</span>' +
+    '<span class="tb-btns">' +
+    '  <button class="btn ghost xs" id="tbNext">⬇ 下一题</button>' +
+    '  <button class="btn primary xs" id="tbSubmit">📤 提交</button>' +
+    '</span>';
+  const nx = $('#tbNext'), sb = $('#tbSubmit');
+  if (nx) nx.addEventListener('click', timerNext);
+  if (sb) sb.addEventListener('click', timerSubmit);
+}
+function updateTimerBar() {
+  const bar = $('#timerBar');
+  if (!bar || !timerSession) return;
+  const remain = Math.max(0, timerSession.start + timerSession.duration - Date.now());
+  const remainSec = Math.ceil(remain / 1000);
+  const cd = $('#tbCountdown');
+  if (cd) {
+    cd.textContent = String(Math.floor(remainSec / 60)).padStart(2, '0') + ':' + String(remainSec % 60).padStart(2, '0');
+    cd.classList.toggle('warn', timerSession.duration > 0 && remain < timerSession.duration * 0.1);
+  }
+  const cur = Math.min(timerSession.idx + 1, timerSession.total);
+  const pr = $('#tbProgress');
+  if (pr) pr.textContent = '进度：' + cur + '/' + timerSession.total + ' | 已通过：' + timerSession.passed;
+  const lb = $('#tbLabel');
+  if (lb) lb.textContent = timerSession.label || '⏱️ 计时模式';
+  if (remain <= 0 && !timerSession.finished) {
+    const curP = timerSession.problems[timerSession.idx];
+    if (curP && !curP.submitted) { curP.submitted = true; curP.ok = evaluateProblem(problemOf(curP.id)); if (curP.ok) timerSession.passed++; }
+    finishTimer();
+  }
+}
+function timerSubmit() {
+  if (!timerSession || timerSession.finished) return;
+  const cur = timerSession.problems[timerSession.idx];
+  if (!cur || cur.submitted) return;
+  const p = problemOf(cur.id);
+  cur.ok = evaluateProblem(p);
+  cur.submitted = true;
+  if (cur.ok) timerSession.passed++;
+  toast(cur.ok ? '✅ 本题通过' : '❌ 本题未通过');
+  advanceTimer();
+}
+function timerNext() {
+  if (!timerSession || timerSession.finished) return;
+  const cur = timerSession.problems[timerSession.idx];
+  if (cur && !cur.submitted) { cur.submitted = true; cur.ok = false; }
+  toast('⏭ 已跳过本题');
+  advanceTimer();
+}
+function advanceTimer() {
+  timerSession.idx++;
+  if (timerSession.idx >= timerSession.total) { finishTimer(); return; }
+  go('#/problem/' + timerSession.problems[timerSession.idx].id);
+  updateTimerBar();
+}
+function evaluateProblem(p) {
+  if (!p) return false;
+  const code = getCode(p.id);
+  if (!code || !code.trim()) return false;
+  if (!checkCompile(code)) return false;
+  const codeH = sha256hex(code);
+  const expH = getCorrectHash(p);
+  if (expH !== '' && codeH === expH) return true;
+  const b = parseInt(sha256hex(code + '#0').slice(0, 2), 16);
+  return (b % 3) !== 0;
+}
+function finishTimer() {
+  if (!timerSession || timerSession.finished) return;
+  timerSession.finished = true;
+  if (timerTick) { clearInterval(timerTick); timerTick = null; }
+  const timeUsed = Date.now() - timerSession.start;
+  const rec = {
+    date: Date.now(),
+    mode: timerSession.mode,
+    label: timerSession.label,
+    total: timerSession.total,
+    passed: timerSession.passed,
+    timeUsed: timeUsed,
+    problems: timerSession.problems.map(function (x) { return { id: x.id, ok: !!x.ok }; })
+  };
+  saveTimerResult(rec);
+  try { localStorage.setItem(K_TIMER_LAST, JSON.stringify(rec)); } catch (e) {}
+  try { localStorage.removeItem(K_TIMER_SESSION); } catch (e) {}
+  const bar = $('#timerBar');
+  if (bar) bar.remove();
+  timerSession = null;
+  go('#/timer-result');
+}
+function viewTimerResult() {
+  current = { kind: 'timerResult' };
+  sbCollapsed = false; applySbCollapsed();
+  hideProblemPanel();
+  let rec = null;
+  try { rec = JSON.parse(localStorage.getItem(K_TIMER_LAST) || 'null'); } catch (e) { rec = null; }
+  if (!rec) { go('#/timer'); return; }
+  const acc = rec.total ? Math.round(rec.passed / rec.total * 100) : 0;
+  const useMin = Math.floor(rec.timeUsed / 60000), useSec = Math.round((rec.timeUsed % 60000) / 1000);
+  const rows = rec.problems.map(function (x) {
+    const p = problemOf(x.id);
+    if (!p) return '';
+    return '<a class="p-row" data-nav="#/problem/' + x.id + '">' +
+      '<span class="p-status">' + (x.ok ? '✅' : '❌') + '</span>' +
+      '<span class="p-code ' + (x.ok ? 'ex' : 'hw') + '">' + esc(p.code) + '</span>' +
+      '<span class="p-name"><span>' + esc(p.title) + '</span></span>' +
+      '<span class="p-tags"><i class="tag ' + (x.ok ? 't-ok' : 't-bad') + '">' + (x.ok ? '通过' : '未通过') + '</i></span>' +
+      '</a>';
+  }).join('');
+  $('#view').innerHTML =
+    '<div class="page">' +
+    '  <div class="page-head glass">' +
+    '    <div class="page-title">🏁 计时成绩</div>' +
+    '    <div class="page-sub">' + esc(rec.label || rec.mode) + ' · ' + new Date(rec.date).toLocaleString('zh-CN', { hour12: false }) + '</div>' +
+    '  </div>' +
+    '  <div class="stats-grid">' +
+    '    <div class="stat-card glass"><div class="stat-label">总题数</div><div class="stat-big">' + rec.total + '<em> 题</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">通过数</div><div class="stat-big">' + rec.passed + '<em> 题</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">正确率</div><div class="stat-big">' + acc + '<em>%</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">用时</div><div class="stat-big">' + useMin + '<em> 分 ' + useSec + ' 秒</em></div></div>' +
+    '  </div>' +
+    '  <div class="glass stats-chapters"><div style="font-size:16px;font-weight:700;margin-bottom:6px">📋 每道题结果 <span style="font-size:13px;color:var(--text-3);font-weight:400">（点击跳转查看题目）</span></div>' + rows + '</div>' +
+    '</div>';
   renderSidebar();
   updateStatusBar();
 }
@@ -2243,6 +2606,7 @@ function viewProblem(mm) {
   sbCollapsed = true; applySbCollapsed(); /* 进入题目：目录自动收起 */
   showProblemPanel();
   $('#pdescPanel').innerHTML = problemDescHtml(p);
+  bindNote(p);
   renderJudgeArea(p);
   renderSidebar(p.book);
   ensureEditor(p);
@@ -2287,6 +2651,23 @@ function problemDescHtml(p) {
     '<b>时间限制</b><span>' + (p.timeLimit || 1) + ' s（前端模拟）</span>' +
     '<b>内存限制</b><span>' + (p.memoryLimit || 50) + ' MB（前端模拟）</span>' +
     '</div></div>' +
+    '<div class="sec note-sec">' +
+    '  <div class="note-head" id="noteToggle" style="cursor:pointer;display:flex;align-items:center;gap:8px">' +
+    '    <span>📝 个人笔记</span><span style="font-size:12px;color:var(--text-3)">（点击展开/折叠 · Markdown 格式）</span>' +
+    '  </div>' +
+    '  <div class="note-body" id="noteBody" style="display:none">' +
+    '    <div class="note-toolbar">' +
+    '      <button class="btn ghost xs" id="notePreview">👁 预览</button>' +
+    '      <span style="font-size:11.5px;color:var(--text-3)">支持 # 标题、**加粗**、*斜体*、`代码`、- 列表、``` 代码块</span>' +
+    '    </div>' +
+    '    <textarea id="noteEditor" class="note-editor" placeholder="在这里写解题思路 / 题解笔记（Markdown）"></textarea>' +
+    '    <div class="note-preview hidden" id="notePreviewBox"></div>' +
+    '    <div class="note-actions">' +
+    '      <button class="btn primary sm" id="noteSave">💾 保存</button>' +
+    '      <button class="btn ghost sm" id="noteClear">🗑 清除</button>' +
+    '    </div>' +
+    '  </div>' +
+    '</div>' +
     '</div>';
 }
 
@@ -2577,6 +2958,146 @@ function removeWrong(id) {
 }
 /* 日期键（本地时区 YYYY-MM-DD） */
 function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+/* ==================== 个人笔记（Markdown） ==================== */
+const K_NOTE = 'aoapc_note_';
+function getNote(id) { try { return localStorage.getItem(K_NOTE + id) || ''; } catch (e) { return ''; } }
+function setNote(id, text) { try { localStorage.setItem(K_NOTE + id, text); } catch (e) {} }
+function clearNote(id) { try { localStorage.removeItem(K_NOTE + id); } catch (e) {} }
+/* 极简 Markdown 渲染（预览用） */
+function mdToHtml(md) {
+  let s = esc(md);
+  s = s.replace(/^### (.*)$/gm, '<h4>$1</h4>');
+  s = s.replace(/^## (.*)$/gm, '<h3>$1</h3>');
+  s = s.replace(/^# (.*)$/gm, '<h2>$1</h2>');
+  s = s.replace(/```[^]*?```/g, function (c) { return '<pre class="code-block">' + c.slice(3, -3) + '</pre>'; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/^- (.*)$/gm, '<li>$1</li>');
+  s = s.replace(/(<li>[^]*?<\/li>)/g, '<ul>$1</ul>');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.split('\n').map(function (x) { return x.trim() ? '<p>' + x + '</p>' : ''; }).join('');
+  return s;
+}
+function bindNote(p) {
+  const head = $('#noteToggle'), body = $('#noteBody'), ta = $('#noteEditor');
+  if (!head || !body || !ta) return;
+  ta.value = getNote(p.id);
+  head.addEventListener('click', function () {
+    body.style.display = body.style.display === 'none' ? 'block' : 'none';
+  });
+  const prev = $('#notePreview'), box = $('#notePreviewBox');
+  if (prev && box) prev.addEventListener('click', function () {
+    if (box.classList.contains('hidden')) {
+      box.innerHTML = ta.value.trim() ? mdToHtml(ta.value) : '<p style="color:var(--text-3)">（空笔记）</p>';
+      box.classList.remove('hidden');
+      ta.classList.add('hidden');
+      prev.textContent = '✏️ 编辑';
+    } else {
+      box.classList.add('hidden');
+      ta.classList.remove('hidden');
+      prev.textContent = '👁 预览';
+    }
+  });
+  const save = $('#noteSave');
+  if (save) save.addEventListener('click', function () { setNote(p.id, ta.value); toast('✅ 笔记已保存'); });
+  const clear = $('#noteClear');
+  if (clear) clear.addEventListener('click', function () {
+    if (window.confirm('确定清除本题笔记吗？')) { setNote(p.id, ''); ta.value = ''; toast('笔记已清除'); }
+  });
+}
+
+/* ==================== 数据导出 / 导入 / 备份 ==================== */
+const K_BACKUP = 'aoapc_backup_auto';
+function buildBackup() {
+  const code = {}, notes = {};
+  problems.forEach(function (p) {
+    const c = getCode(p.id);
+    if (c) code[p.id] = c;
+    const n = getNote(p.id);
+    if (n) notes[p.id] = n;
+  });
+  return {
+    version: '1.0',
+    exportTime: new Date().toISOString(),
+    solved: solvedMap,
+    code: code,
+    history: loadHistory(),
+    wrong: loadWrong(),
+    notes: notes
+  };
+}
+function exportData() {
+  const data = buildBackup();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date(), pad = function (x) { return String(x).padStart(2, '0'); };
+  a.href = url;
+  a.download = 'aoapc_backup_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '_' + pad(d.getHours()) + '-' + pad(d.getMinutes()) + '-' + pad(d.getSeconds()) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  toast('✅ 数据已导出');
+}
+function backupCurrentData() { try { localStorage.setItem(K_BACKUP, JSON.stringify(buildBackup())); } catch (e) {} }
+function setHistoryArr(h) { try { localStorage.setItem(K_HIST, JSON.stringify(h)); } catch (e) {} }
+function setWrongObj(w) { try { localStorage.setItem(K_WRONG, JSON.stringify(w)); } catch (e) {} }
+function applyImport(data, mode) {
+  if (mode === 'skip') { toast('已取消导入'); hideImportChooser(); return; }
+  backupCurrentData(); /* 导入前自动备份 */
+  const s = data.solved || {}, c = data.code || {}, h = Array.isArray(data.history) ? data.history : [], w = data.wrong || {}, n = data.notes || {};
+  if (mode === 'overwrite') {
+    solvedMap = {};
+    Object.keys(s).forEach(function (k) { solvedMap[k] = s[k]; });
+    saveSolved();
+    problems.forEach(function (p) { setCode(p.id, ''); clearNote(p.id); });
+    Object.keys(c).forEach(function (k) { setCode(k, c[k]); });
+    setHistoryArr(h);
+    setWrongObj(w);
+    Object.keys(n).forEach(function (k) { setNote(k, n[k]); });
+  } else { /* merge：本地已存在保留，本地不存在则添加 */
+    Object.keys(s).forEach(function (k) { if (!(k in solvedMap)) solvedMap[k] = s[k]; });
+    saveSolved();
+    Object.keys(c).forEach(function (k) { if (!getCode(k)) setCode(k, c[k]); });
+    const curH = loadHistory();
+    const seen = {};
+    curH.forEach(function (x) { seen[x.id + '|' + x.time] = 1; });
+    const merged = h.filter(function (x) { return !seen[x.id + '|' + x.time]; }).concat(curH);
+    setHistoryArr(merged);
+    const curW = loadWrong();
+    Object.keys(w).forEach(function (k) { if (!curW[k]) curW[k] = w[k]; });
+    setWrongObj(curW);
+    Object.keys(n).forEach(function (k) { if (!getNote(k)) setNote(k, n[k]); });
+  }
+  toast('✅ 数据导入成功！已自动备份导入前数据，如需恢复请点击"恢复备份"');
+  hideImportChooser();
+  renderSidebar();
+  updateStatusBar();
+}
+function showImportChooser(data) {
+  const box = $('#importChooser');
+  if (!box) return;
+  $('#importInfo').textContent = '版本 ' + data.version + ' · 题解状态 ' + Object.keys(data.solved || {}).length + ' 条 · 代码 ' + Object.keys(data.code || {}).length + ' 条 · 记录 ' + (data.history || []).length + ' 条 · 错题 ' + Object.keys(data.wrong || {}).length + ' 条 · 笔记 ' + Object.keys(data.notes || {}).length + ' 条';
+  box.classList.remove('hidden');
+  $('#importOverwrite').onclick = function () { applyImport(data, 'overwrite'); };
+  $('#importMerge').onclick = function () { applyImport(data, 'merge'); };
+  $('#importSkip').onclick = function () { applyImport(data, 'skip'); };
+}
+function hideImportChooser() { const b = $('#importChooser'); if (b) b.classList.add('hidden'); }
+function restoreBackup() {
+  try {
+    const raw = localStorage.getItem(K_BACKUP);
+    if (!raw) { toast('没有可恢复的备份'); return; }
+    const data = JSON.parse(raw);
+    if (!data || data.version !== '1.0') { toast('❌ 备份数据无效'); return; }
+    backupCurrentData(); /* 恢复前也备份当前 */
+    applyImport(data, 'overwrite');
+    toast('✅ 已恢复上次备份');
+  } catch (e) { toast('❌ 备份恢复失败'); }
+}
 function showResizeTip(e, text) {
   const tip = $('#resizeTip');
   if (!tip) return;
@@ -3044,6 +3565,12 @@ function updateStatusBar() {
     center.innerHTML = '📋 做题记录';
   } else if (current && current.kind === 'wrong') {
     center.innerHTML = '📕 错题本';
+  } else if (current && current.kind === 'timer') {
+    center.innerHTML = '⏱️ 计时模式';
+  } else if (current && current.kind === 'timerResult') {
+    center.innerHTML = '🏁 计时成绩';
+  } else if (current && current.kind === 'settings') {
+    center.innerHTML = '⚙️ 设置';
   } else {
     center.innerHTML = 'AOAPC OJ · 原型版';
   }
@@ -3135,10 +3662,73 @@ function bindGlobal() {
   window.addEventListener('resize', function () { if (editor) editor.refresh(); });
 }
 
+/* ==================== PWA（Service Worker + 安装提示 + 在线指示） ==================== */
+function initPWA() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+  let deferredPrompt = null;
+  const K_IP = 'aoapc_install_prompt';
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    try {
+      const last = parseInt(localStorage.getItem(K_IP) || '0', 10);
+      if (Date.now() - last < 86400000) return;
+    } catch (err) {}
+    const banner = $('#installBanner');
+    if (banner) banner.classList.remove('hidden');
+  });
+  const ib = $('#installBtn');
+  if (ib) ib.addEventListener('click', function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function (choice) {
+      if (choice.outcome !== 'accepted') {
+        try { localStorage.setItem(K_IP, String(Date.now())); } catch (e) {}
+      }
+      const banner = $('#installBanner');
+      if (banner) banner.classList.add('hidden');
+      deferredPrompt = null;
+    });
+  });
+  const ic = $('#installClose');
+  if (ic) ic.addEventListener('click', function () {
+    try { localStorage.setItem(K_IP, String(Date.now())); } catch (e) {}
+    const banner = $('#installBanner');
+    if (banner) banner.classList.add('hidden');
+  });
+  const conn = $('#sbConn');
+  function updateConn() {
+    if (!conn) return;
+    const online = navigator.onLine;
+    conn.textContent = online ? '🟢' : '🟡';
+    conn.title = online ? '在线' : '离线';
+  }
+  updateConn();
+  window.addEventListener('online', function () { updateConn(); toast('✅ 已恢复在线'); });
+  window.addEventListener('offline', function () { updateConn(); toast('📡 离线模式 - 已加载缓存内容'); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) updateConn(); });
+}
+
 function init() {
   applyTheme();
   applyLayout();
   applySbCollapsed();
+  initPWA();
+  /* 恢复未完成的计时会话 */
+  try {
+    const saved = JSON.parse(localStorage.getItem(K_TIMER_SESSION) || 'null');
+    if (saved && saved.problems && !saved.finished) {
+      timerSession = saved;
+      renderTimerOverlay();
+      updateTimerBar();
+      if (timerTick) clearInterval(timerTick);
+      timerTick = setInterval(updateTimerBar, 1000);
+    } else if (saved) {
+      localStorage.removeItem(K_TIMER_SESSION);
+    }
+  } catch (e) {}
   bindGlobal();
   bindKeyboardNav();
   initParticles();
