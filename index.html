@@ -1108,6 +1108,24 @@ body.sb-collapsed #sidebar .sb-toggle { margin: 10px auto; }
   #judgeCards { grid-template-columns: 1fr 1fr; }
   #statusbar { font-size: 11px; }
 }
+
+/* ==================== 功能增强 v8（做题记录 + 错题本 + 统计升级） ==================== */
+/* ---- 记录 / 错题列表行 ---- */
+#view .p-row .recent-ch { flex: none; font-size: 12px; color: #64748b; }
+.tag.t-ok { background: rgba(45, 139, 70, 0.15); color: #6ee7a0; }
+.tag.t-bad { background: rgba(185, 28, 28, 0.15); color: #f5a3a3; }
+.wrong-remove { flex: none; }
+.wrong-remove:hover { border-color: rgba(185, 28, 28, 0.5); color: #f5a3a3; }
+/* ---- 统计：学习卡片区 + 热力图 + 曲线 ---- */
+.stats-learn { padding: 20px 24px; margin-bottom: 18px; }
+.heat-grid { display: grid; grid-template-columns: repeat(15, 1fr); gap: 5px; }
+.heat-cell { aspect-ratio: 1 / 1; border-radius: 4px; background: rgba(148, 163, 184, 0.12); transition: transform .15s ease; }
+.heat-cell:hover { transform: scale(1.25); }
+.heat-cell.lv1 { background: rgba(45, 139, 70, 0.25); }
+.heat-cell.lv2 { background: rgba(45, 139, 70, 0.45); }
+.heat-cell.lv3 { background: rgba(45, 139, 70, 0.7); }
+.heat-cell.lv4 { background: #2d8b46; }
+#statsChart { display: block; }
 </style>
 </head>
 <body>
@@ -1122,6 +1140,8 @@ body.sb-collapsed #sidebar .sb-toggle { margin: 10px auto; }
   </div>
   <button class="btn ghost sm" id="randomBtn" title="随机跳转一道题">🎲 随机</button>
   <div class="top-actions">
+    <button class="icon-btn" data-nav="#/history" title="做题记录" aria-label="做题记录">📋</button>
+    <button class="icon-btn" data-nav="#/wrong" title="错题本" aria-label="错题本">📕</button>
     <button class="icon-btn" data-nav="#/stats" title="统计仪表盘" aria-label="统计">📊</button>
     <button class="icon-btn" id="themeToggle" title="切换明暗主题" aria-label="切换主题">🌙</button>
     <a class="icon-btn gh" href="#" title="GitHub（占位）" aria-label="GitHub">
@@ -1646,7 +1666,9 @@ const routes = [
   { re: /^#\/book\/([^\/]+)\/?$/, fn: viewBook },
   { re: /^#\/chapter\/([^\/]+)\/?$/, fn: viewChapter },
   { re: /^#\/problem\/([^\/]+)\/?$/, fn: viewProblem },
-  { re: /^#\/stats\/?$/, fn: viewStats }
+  { re: /^#\/stats\/?$/, fn: viewStats },
+  { re: /^#\/history\/?$/, fn: viewHistory },
+  { re: /^#\/wrong\/?$/, fn: viewWrong }
 ];
 let current = { kind: 'home' };
 function router() {
@@ -1808,6 +1830,7 @@ function viewHome() {
     '  </div>' +
     '</div>';
   renderSidebar('aoapc2');
+  updateStatusBar();
 }
 
 function bookCardHtml(b) {
@@ -1860,6 +1883,36 @@ function viewStats() {
       '<div><div class="stat-note">共 ' + list.length + ' 题</div><div class="stat-note">已解决 ' + bd + ' 题</div></div></div>' +
       '</div>';
   }).join('');
+  /* 学习统计（来自做题记录） */
+  const hist = loadHistory();
+  const totalSub = hist.length;
+  const totalPass = hist.filter(function (h) { return h.ok; }).length;
+  const dayCnt = {};
+  hist.forEach(function (h) { const k = dayKey(new Date(h.time)); dayCnt[k] = (dayCnt[k] || 0) + 1; });
+  /* 连续学习天数：从今天（或昨天）往前数 */
+  let streak = 0;
+  const streakStart = new Date();
+  if (!dayCnt[dayKey(streakStart)]) streakStart.setDate(streakStart.getDate() - 1);
+  for (let i = 0; i < 3660; i++) {
+    if (dayCnt[dayKey(new Date(streakStart.getTime() - i * 86400000))]) streak++;
+    else break;
+  }
+  /* 平均每日做题数 */
+  let avgDaily = 0;
+  if (totalSub > 0) {
+    const first = hist[hist.length - 1].time;
+    const days = Math.max(1, Math.floor((Date.now() - first) / 86400000) + 1);
+    avgDaily = Math.round(totalSub / days * 10) / 10;
+  }
+  /* 最近 30 天热力图 */
+  const heatCells = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const k = dayKey(d);
+    const c = dayCnt[k] || 0;
+    const lv = c === 0 ? 0 : Math.min(4, 1 + Math.floor((c - 1) / 2));
+    heatCells.push('<span class="heat-cell lv' + lv + '" title="' + k + ' · ' + c + ' 次提交"></span>');
+  }
   $('#view').innerHTML =
     '<div class="page">' +
     '  <div class="page-head glass">' +
@@ -1870,11 +1923,173 @@ function viewStats() {
     '    <div class="stat-card glass"><div class="stat-label">总解题数</div><div class="stat-big num-count" data-target="' + done + '" data-dec="0"><b class="hs-num">0</b><em> / ' + total + ' 题</em></div></div>' +
     '    <div class="stat-card glass"><div class="stat-label">通过率</div><div class="stat-big num-count" data-target="' + rate.toFixed(2) + '" data-dec="2"><b class="hs-num">0</b><em>%</em></div></div>' +
     '    <div class="stat-card glass"><div class="stat-label">已攻克章节</div><div class="stat-big">' + CHAPTERS.filter(function (c) { return c.problems.every(function (p) { return isSolved(p.id); }); }).length + '<em> / ' + CHAPTERS.length + ' 章</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">总提交次数</div><div class="stat-big num-count" data-target="' + totalSub + '" data-dec="0"><b class="hs-num">0</b><em> 次</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">总通过次数</div><div class="stat-big num-count" data-target="' + totalPass + '" data-dec="0"><b class="hs-num">0</b><em> 次</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">连续学习天数</div><div class="stat-big num-count" data-target="' + streak + '" data-dec="0"><b class="hs-num">0</b><em> 天</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">平均每日做题</div><div class="stat-big num-count" data-target="' + avgDaily + '" data-dec="1"><b class="hs-num">0</b><em> 题/天</em></div></div>' +
+    '  </div>' +
+    '  <div class="glass stats-learn">' +
+    '    <div style="font-size:16px;font-weight:700;margin-bottom:10px">🔥 最近 30 天做题热力图 <span style="font-size:13px;color:var(--text-3);font-weight:400">（悬停查看日期与提交次数）</span></div>' +
+    '    <div class="heat-grid">' + heatCells + '</div>' +
+    '  </div>' +
+    '  <div class="glass stats-learn">' +
+    '    <div style="font-size:16px;font-weight:700;margin-bottom:10px">📈 章节通过率曲线 <span style="font-size:13px;color:var(--text-3);font-weight:400">（暖金圆点为各章节通过率）</span></div>' +
+    '    <canvas id="statsChart" style="width:100%;height:220px"></canvas>' +
     '  </div>' +
     '  <div class="glass stats-chapters"><div style="font-size:16px;font-weight:700;margin-bottom:6px">📖 各章节进度 <span style="font-size:13px;color:var(--text-3);font-weight:400">（点击跳转到章节）</span></div>' + chRows + '</div>' +
     '  <div class="stats-books">' + bookCards + '</div>' +
     '</div>';
   renderSidebar();
+  drawStatsChart();
+  updateStatusBar();
+}
+
+/* 章节通过率折线图（Canvas） */
+function drawStatsChart() {
+  const cv = $('#statsChart');
+  if (!cv || !cv.getContext) return;
+  const wrap = cv.parentElement;
+  const w = Math.max(320, (wrap ? wrap.clientWidth : 800) - 40);
+  const h = 220;
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  const chs = CHAPTERS.slice().sort(function (a, b) { return (a.book === b.book ? a.num - b.num : (a.book < b.book ? -1 : 1)); });
+  const padL = 42, padR = 14, padT = 18, padB = 34;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = '11px "JetBrains Mono", Consolas, monospace';
+  /* 网格线 + Y 轴刻度 */
+  for (let p = 0; p <= 100; p += 25) {
+    const y = padT + plotH - (p / 100) * plotH;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(p + '%', padL - 8, y);
+  }
+  /* 计算各章节通过率点 */
+  const n = chs.length;
+  const pts = chs.map(function (c, i) {
+    const cd = c.problems.filter(function (p) { return isSolved(p.id); }).length;
+    const pct = c.problems.length ? cd / c.problems.length * 100 : 0;
+    const x = n <= 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW;
+    const y = padT + plotH - (pct / 100) * plotH;
+    return { x: x, y: y, label: (c.book === 'aoapc2' ? '紫' : '蓝') + c.num, pct: pct };
+  });
+  /* 折线 */
+  ctx.strokeStyle = '#e8a838';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+  ctx.stroke();
+  /* 暖金圆点 */
+  pts.forEach(function (pt) {
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#e8a838'; ctx.fill();
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.6, 0, Math.PI * 2);
+    ctx.fillStyle = '#0b1120'; ctx.fill();
+  });
+  /* X 轴标签（章节多时隔一个显示） */
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#94a3b8';
+  pts.forEach(function (pt, i) {
+    if (n > 10 && i % 2 === 1) return;
+    ctx.fillText(pt.label, pt.x, padT + plotH + 8);
+  });
+  /* Y 轴标题 */
+  ctx.save();
+  ctx.translate(13, padT + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText('通过率', 0, 0);
+  ctx.restore();
+}
+
+/* ==================== 做题记录页 ==================== */
+function viewHistory() {
+  current = { kind: 'history' };
+  sbCollapsed = false; applySbCollapsed();
+  hideProblemPanel();
+  const h = loadHistory();
+  const rows = h.length ? h.map(function (r) {
+    const p = problemOf(r.id);
+    const timeStr = new Date(r.time).toLocaleString('zh-CN', { hour12: false });
+    return '<a class="p-row" data-nav="#/problem/' + r.id + '">' +
+      '<span class="p-status">' + (r.ok ? '✅' : '❌') + '</span>' +
+      '<span class="p-code ' + (r.ok ? 'ex' : 'hw') + '">' + esc(r.code) + '</span>' +
+      '<span class="p-name"><span>' + esc(r.title) + '</span></span>' +
+      '<span class="p-tags"><i class="tag">通过 ' + r.pass + '/' + r.total + '</i><i class="tag ' + (r.ok ? 't-ok' : 't-bad') + '">' + (r.ok ? '通过' : '未通过') + '</i></span>' +
+      '<span class="recent-ch" style="flex:none">' + esc(timeStr) + '</span>' +
+      '</a>';
+  }).join('') : '<div class="list-empty">还没有提交记录，去刷题吧～</div>';
+  $('#view').innerHTML =
+    '<div class="page">' +
+    '  <div class="page-head glass">' +
+    '    <div class="page-title">📋 做题记录</div>' +
+    '    <div class="page-sub">全部提交历史（最多保留 200 条，时间倒序）</div>' +
+    '  </div>' +
+    '  <div class="filter-bar glass">' +
+    '    <span style="font-size:13px;color:var(--text-2)">共 ' + h.length + ' 条记录</span>' +
+    '    <button class="btn ghost sm" id="clearHistoryBtn" style="margin-left:auto">🗑 清空全部记录</button>' +
+    '  </div>' +
+    '  <div class="p-list glass">' + rows + '</div>' +
+    '</div>';
+  const cb = $('#clearHistoryBtn');
+  if (cb) cb.addEventListener('click', function () {
+    if (window.confirm('确定清空全部做题记录吗？')) { clearHistory(); viewHistory(); toast('已清空全部记录'); }
+  });
+  renderSidebar();
+  updateStatusBar();
+}
+
+/* ==================== 错题本页 ==================== */
+function viewWrong() {
+  current = { kind: 'wrong' };
+  sbCollapsed = false; applySbCollapsed();
+  hideProblemPanel();
+  const w = loadWrong();
+  const list = Object.keys(w).map(function (id) {
+    return { id: id, p: problemOf(id), rec: w[id] };
+  }).filter(function (x) { return x.p; }).sort(function (a, b) { return b.rec.count - a.rec.count; });
+  const rows = list.length ? list.map(function (x) {
+    const timeStr = new Date(x.rec.lastTime).toLocaleString('zh-CN', { hour12: false });
+    return '<div class="p-row" data-nav="#/problem/' + x.id + '">' +
+      '<span class="p-status">📕</span>' +
+      '<span class="p-code hw">' + esc(x.p.code) + '</span>' +
+      '<span class="p-name"><span>' + esc(x.p.title) + '</span></span>' +
+      '<span class="p-tags"><i class="tag">失败 ' + x.rec.count + ' 次</i><i class="tag">最后失败：' + esc(timeStr) + '</i></span>' +
+      '<button class="btn ghost xs wrong-remove" data-id="' + x.id + '" title="移出错题本">✕</button>' +
+      '</div>';
+  }).join('') : '<div class="list-empty">太棒了，错题本空空如也 🎉</div>';
+  $('#view').innerHTML =
+    '<div class="page">' +
+    '  <div class="page-head glass">' +
+    '    <div class="page-title">📕 错题本</div>' +
+    '    <div class="page-sub">曾提交失败的题目，按失败次数排序</div>' +
+    '  </div>' +
+    '  <div class="filter-bar glass">' +
+    '    <span style="font-size:13px;color:var(--text-2)">共 ' + list.length + ' 道错题</span>' +
+    '    <button class="btn ghost sm" id="clearWrongBtn" style="margin-left:auto">🗑 全部清空</button>' +
+    '  </div>' +
+    '  <div class="p-list glass" id="wrongList">' + rows + '</div>' +
+    '</div>';
+  $$('#wrongList .wrong-remove').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      removeWrong(b.getAttribute('data-id'));
+      viewWrong();
+      toast('已移出错题本');
+    });
+  });
+  const cw = $('#clearWrongBtn');
+  if (cw) cw.addEventListener('click', function () {
+    if (window.confirm('确定清空全部错题吗？')) { clearWrong(); viewWrong(); toast('错题本已清空'); }
+  });
+  renderSidebar();
+  updateStatusBar();
 }
 
 /* ==================== 书籍页：章节卡片 ==================== */
@@ -1904,6 +2119,7 @@ function viewBook(mm) {
     '  <div class="ch-grid">' + chs.map(chapterCardHtml).join('') + '</div>' +
     '</div>';
   renderSidebar(b.id);
+  updateStatusBar();
 }
 
 function chapterCardHtml(c) {
@@ -1948,6 +2164,7 @@ function viewChapter(mm) {
   buildKnowPanel(ch);
   bindChapterEvents(ch);
   applyFilters(ch);
+  updateStatusBar();
 }
 
 function buildKnowPanel(ch) {
@@ -2328,6 +2545,38 @@ function applySbCollapsed() {
   }
   try { localStorage.setItem(K_SIDEBAR, sbCollapsed ? '1' : '0'); } catch (e) {}
 }
+
+/* ==================== 做题记录 + 错题本（localStorage 持久化） ==================== */
+const K_HIST = 'aoapc_history';
+const K_WRONG = 'aoapc_wrong';
+function loadHistory() {
+  try { const h = JSON.parse(localStorage.getItem(K_HIST) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; }
+}
+function addHistory(entry) {
+  const h = loadHistory();
+  h.unshift(entry);
+  if (h.length > 200) h.length = 200;
+  try { localStorage.setItem(K_HIST, JSON.stringify(h)); } catch (e) {}
+}
+function clearHistory() { try { localStorage.removeItem(K_HIST); } catch (e) {} }
+function loadWrong() {
+  try { const w = JSON.parse(localStorage.getItem(K_WRONG) || '{}'); return (w && typeof w === 'object') ? w : {}; } catch (e) { return {}; }
+}
+function addWrong(id) {
+  const w = loadWrong();
+  const rec = w[id] || { count: 0, lastTime: 0 };
+  rec.count++; rec.lastTime = Date.now();
+  w[id] = rec;
+  try { localStorage.setItem(K_WRONG, JSON.stringify(w)); } catch (e) {}
+}
+function clearWrong() { try { localStorage.removeItem(K_WRONG); } catch (e) {} }
+function removeWrong(id) {
+  const w = loadWrong();
+  delete w[id];
+  try { localStorage.setItem(K_WRONG, JSON.stringify(w)); } catch (e) {}
+}
+/* 日期键（本地时区 YYYY-MM-DD） */
+function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function showResizeTip(e, text) {
   const tip = $('#resizeTip');
   if (!tip) return;
@@ -2706,6 +2955,9 @@ async function submitJudge() {
   btn.innerHTML = '📤 提交';
   judging = false;
   updateJudgeSummary();
+  /* 记录提交历史与错题本 */
+  addHistory({ id: p.id, code: p.code, title: p.title, time: Date.now(), pass: passed, total: tcs.length, ok: all });
+  if (!all) addWrong(p.id);
   updateStatusBar();
 }
 
@@ -2788,6 +3040,10 @@ function updateStatusBar() {
     center.innerHTML = '当前：' + esc(bookOf(current.bookId).title);
   } else if (current && current.kind === 'stats') {
     center.innerHTML = '📊 统计仪表盘';
+  } else if (current && current.kind === 'history') {
+    center.innerHTML = '📋 做题记录';
+  } else if (current && current.kind === 'wrong') {
+    center.innerHTML = '📕 错题本';
   } else {
     center.innerHTML = 'AOAPC OJ · 原型版';
   }
