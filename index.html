@@ -68,10 +68,10 @@
 /* ==================== 动态极光背景 ==================== */
 #aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
 .blob { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
-.b1 { width: 46vw; height: 46vw; left: -10vw; top: -8vh; background: radial-gradient(circle, rgba(74, 125, 181, 0.55), transparent 70%); opacity: .5; animation: drift1 26s ease-in-out infinite alternate; }
-.b2 { width: 40vw; height: 40vw; right: -8vw; top: 14vh; background: radial-gradient(circle, rgba(74, 192, 181, 0.5), transparent 70%); opacity: .5; animation: drift2 32s ease-in-out infinite alternate; }
-.b3 { width: 36vw; height: 36vw; left: 34vw; bottom: -12vw; background: radial-gradient(circle, rgba(122, 93, 181, 0.5), transparent 72%); opacity: .45; animation: drift3 38s ease-in-out infinite alternate; }
-.aurora-sheen { position: absolute; inset: -40%; background: radial-gradient(ellipse at 30% 30%, rgba(74, 125, 181, 0.16), transparent 45%), radial-gradient(ellipse at 70% 60%, rgba(74, 192, 181, 0.12), transparent 45%), radial-gradient(ellipse at 50% 80%, rgba(122, 93, 181, 0.14), transparent 45%); background-size: 160% 160%; animation: aurora 15s ease-in-out infinite alternate; }
+.b1 { width: 46vw; height: 46vw; left: -10vw; top: -8vh; background: radial-gradient(circle, rgba(74, 125, 181, 0.15), transparent 70%); opacity: 1; animation: drift1 26s ease-in-out infinite alternate; }
+.b2 { width: 40vw; height: 40vw; right: -8vw; top: 14vh; background: radial-gradient(circle, rgba(74, 192, 181, 0.15), transparent 70%); opacity: 1; animation: drift2 32s ease-in-out infinite alternate; }
+.b3 { width: 36vw; height: 36vw; left: 34vw; bottom: -12vw; background: radial-gradient(circle, rgba(106, 77, 181, 0.15), transparent 72%); opacity: 1; animation: drift3 38s ease-in-out infinite alternate; }
+.aurora-sheen { position: absolute; inset: -40%; background: radial-gradient(ellipse at 30% 30%, rgba(74, 125, 181, 0.1), transparent 45%), radial-gradient(ellipse at 70% 60%, rgba(74, 192, 181, 0.1), transparent 45%), radial-gradient(ellipse at 50% 80%, rgba(106, 77, 181, 0.1), transparent 45%); background-size: 160% 160%; animation: aurora 15s ease-in-out infinite alternate; }
 @keyframes aurora { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-3%, 2%) scale(1.05); } 100% { transform: translate(3%, -2%) scale(1.08); } }
 #particleCanvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 #mouseGlow { position: fixed; left: 0; top: 0; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(74, 125, 181, 0.15), transparent 62%); z-index: -1; pointer-events: none; opacity: 0; will-change: transform; }
@@ -241,7 +241,7 @@ a { color: inherit; }
   transition: transform .15s, box-shadow .2s;
   text-decoration: none;
 }
-.icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.icon-btn:hover { transform: translateY(-1px) scale(1.06); box-shadow: var(--shadow); }
 /* ==================== 左侧边栏 ==================== */
 #sidebar {
   grid-area: side;
@@ -397,7 +397,7 @@ a { color: inherit; }
   transition: transform .12s, box-shadow .2s, opacity .2s;
   font-family: inherit;
 }
-.btn:hover { transform: translateY(-1px); }
+.btn:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
 .btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #f0f4f8; box-shadow: 0 6px 16px rgba(74, 125, 181, 0.35); }
 .btn.primary:hover { box-shadow: 0 8px 22px rgba(74, 125, 181, 0.45); }
 .btn.ghost { background: var(--card-solid); border: 1px solid var(--border); color: var(--text-2); }
@@ -578,8 +578,8 @@ a { color: inherit; }
 .tc-card[data-state="fail"] { animation: tcPop .3s ease, glowFail .55s ease 1; }
 .tc-card[data-state="running"] { animation: tcPop .3s ease; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pageFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.page-anim { animation: pageFade .28s ease; }
+@keyframes pageFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-anim { animation: pageFade .3s ease; }
 /* 哈希判定状态 */
 .hash-state { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(74, 125, 181, 0.14); color: var(--warn); white-space: nowrap; }
 .hash-state.set { background: rgba(45, 125, 70, 0.15); color: var(--success); }
@@ -669,17 +669,115 @@ a { color: inherit; }
 .stats-books { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 
 /* 响应式 */
+/* 1366x768 等小屏笔记本：侧边栏折叠为图标模式，悬停展开 */
+@media (max-width: 1400px) {
+  body { grid-template-columns: 58px minmax(0, 1fr); grid-template-areas: "top top" "side main" "status status"; }
+  #sideDivider { display: none; }
+  #sidebar {
+    position: fixed; left: 0; top: 56px; bottom: 30px; width: 58px;
+    z-index: 90; overflow: hidden;
+    padding: 12px 8px;
+    border-right: 1px solid var(--border);
+    transition: width .3s ease, box-shadow .3s ease;
+  }
+  #sidebar:hover { width: 320px; box-shadow: 18px 0 50px rgba(0, 0, 0, 0.45); }
+  #sidebar .side-body {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 320px;
+    padding: 14px 12px; overflow-y: auto;
+    opacity: 0; transform: translateX(-26px); pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  #sidebar:hover .side-body { opacity: 1; transform: none; pointer-events: auto; }
+  #sidebar .side-rail { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px; }
+  #sidebar:hover .side-rail { opacity: 0; pointer-events: none; }
+  .rail-btn {
+    width: 42px; height: 42px; flex: none;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; text-decoration: none;
+    color: var(--text-2);
+    border: 1px solid transparent;
+    transition: background .2s, color .2s, border-color .2s, transform .2s;
+  }
+  .rail-btn:hover { background: var(--tint); color: var(--text); border-color: var(--primary); transform: scale(1.06); }
+}
 @media (max-width: 1240px) {
   #problemPanel { grid-template-rows: auto minmax(420px, 1fr); overflow: auto; }
   #vDivider { display: none; }
   #pdescPanel { overflow: visible; }
   #editorWrap { min-height: 380px; }
 }
+@media (max-width: 1240px) {
+  .home-stats { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 980px) {
   body { grid-template-columns: 1fr; grid-template-areas: "top" "main" "status"; }
   #sidebar, #sideDivider { display: none; }
   #judgeCards { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 }
+/* ==================== 视觉升级 v2（全面美化） ==================== */
+.side-body { display: flex; flex-direction: column; gap: 10px; }
+/* ---- 侧边栏：书名完整显示 + 分隔线 ---- */
+.side-book-name { font-size: 16px; font-weight: 700; color: var(--text); overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.4; }
+.side-book-head { align-items: flex-start; padding: 10px 10px 9px; gap: 8px; }
+.side-book-head .side-book-arrow { margin-top: 3px; }
+.side-book-count { flex: none; font-size: 11px; color: #7ac8a8; background: rgba(45, 125, 70, 0.18); border-radius: 999px; padding: 1px 8px; margin-top: 2px; }
+.side-book-chapters.open { border-top: 1px solid rgba(138, 184, 232, 0.14); margin-top: 6px; padding-top: 6px; }
+.side-book-block + .side-book-block { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(138, 184, 232, 0.12); }
+/* ---- 侧边栏：章节项（悬停亮条 + 选中高亮 + 迷你进度条） ---- */
+.side-ch { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; color: var(--text-2); text-decoration: none; font-size: 13px; border-left: 4px solid transparent; transition: background .15s, color .15s, border-color .15s; }
+.side-ch:hover { background: rgba(74, 125, 181, 0.1); color: var(--text); border-left-color: var(--primary); }
+.side-ch.active { background: rgba(13, 34, 64, 0.92); color: #cfe6ff; border-left-color: #4a7db5; font-weight: 600; }
+.side-ch-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-ch-bar { flex: none; width: 36px; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.22); overflow: hidden; }
+.side-ch-bar i { display: block; height: 100%; border-radius: 999px; background: #2d7d46; transition: width .5s ease; }
+.side-ch em { font-style: normal; font-size: 10.5px; color: var(--text-3); white-space: nowrap; }
+.side-ch.active em { color: #7ac8a8; }
+/* ---- 首页统计卡片：四列网格 + 超大数字 + 通过率配色 ---- */
+.home-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.hs-card { background: rgba(26, 42, 74, 0.6); border: 1px solid rgba(42, 74, 122, 0.4); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; backdrop-filter: blur(10px); transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.hs-card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38); border-color: rgba(74, 125, 181, 0.55); }
+.hs-label { font-size: 13px; color: var(--text-3); }
+.hs-value { font-size: 36px; font-weight: 800; color: #8ab8e8; line-height: 1.15; }
+.hs-value em { font-style: normal; font-size: 14px; color: var(--text-3); font-weight: 500; }
+.hs-value.low { color: #f59e0b; }
+.hs-value.high { color: #2d7d46; }
+/* ---- 书籍卡片：封面 + 信息 + 进度环 + 进入题库 ---- */
+.book-grid { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+.book-card { display: flex; gap: 22px; padding: 24px; border-radius: 16px; background: #1a2a4a; border: 1px solid rgba(42, 74, 122, 0.45); cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.book-card:hover { transform: translateY(-4px); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5); border-color: rgba(74, 125, 181, 0.55); }
+.book-cover { width: 120px; height: 160px; border-radius: 8px; flex: none; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; color: #fff; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4); position: relative; overflow: hidden; }
+.book-cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent 48%); }
+.book-cover-title { font-size: 14px; font-weight: 800; line-height: 1.4; position: relative; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.4); }
+.book-cover-author { font-size: 10.5px; opacity: .92; margin-top: 5px; position: relative; }
+.book-meta { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+.book-name { font-size: 19px; font-weight: 800; letter-spacing: .3px; }
+.book-blurb { color: var(--text-2); font-size: 13px; line-height: 1.6; }
+.book-progress { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--text-2); }
+.book-progress .bp-label { line-height: 1.5; }
+.book-enter { align-self: flex-start; margin-top: 2px; padding: 8px 18px; border-radius: 10px; border: 1px solid rgba(74, 125, 181, 0.6); background: #0f2a52; color: #8ab8e8; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .25s ease, box-shadow .25s ease, background .25s ease; }
+.book-enter:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(74, 125, 181, 0.38); background: #12325f; }
+/* ---- 继续刷题卡片 ---- */
+.recent-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.recent-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; text-decoration: none; color: var(--text); background: #1a2a4a; border: 1px solid rgba(42, 74, 122, 0.45); border-radius: 14px; transition: transform .25s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease; }
+.recent-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42); background: #1e325c; border-color: rgba(74, 125, 181, 0.55); }
+.recent-code { font-size: 13px; color: #8ab8e8; font-weight: 700; }
+.recent-title { font-size: 15px; font-weight: 700; color: #8ab8e8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-ch { font-size: 12px; color: var(--text-3); }
+/* ---- 底部状态栏：左/中/右 三栏布局 ---- */
+#statusbar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; padding: 0 16px; font-size: 13px; color: #a8b5c0; background: rgba(10, 22, 40, 0.8); }
+#sbLeft { text-align: left; }
+#sbCenter { text-align: center; }
+#sbRight { text-align: right; }
+#sbLeft, #sbCenter, #sbRight { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---- 进度环填充动画 ---- */
+.ring-fg { transition: stroke-dashoffset .8s ease; }
+/* ---- 卡片逐个入场（间隔 100ms） ---- */
+@keyframes cardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.card-enter { animation: cardIn .45s ease both; }
+/* ---- 页面切换淡出 ---- */
+@keyframes pageOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
+.page-out { animation: pageOut .12s ease forwards; }
 </style>
 </head>
 <body>
@@ -702,10 +800,13 @@ a { color: inherit; }
   </div>
 </header>
 <aside id="sidebar">
-  <a class="side-home" data-nav="#/">🏠 首页</a>
-  <div class="side-book-hint">📚 点击书籍标题展开/收起章节</div>
-  <nav id="sideBooks"></nav>
-  <div class="side-foot" id="sideFoot"></div>
+  <div class="side-body">
+    <a class="side-home" data-nav="#/">🏠 首页</a>
+    <div class="side-book-hint">📚 点击书籍标题展开/收起章节</div>
+    <nav id="sideBooks"></nav>
+    <div class="side-foot" id="sideFoot"></div>
+  </div>
+  <div class="side-rail" id="sideRail"></div>
 </aside>
 <div id="sideDivider" title="拖拽调整侧栏宽度（180~450px）"></div>
 <main id="main">
@@ -762,7 +863,7 @@ a { color: inherit; }
     </div>
   </div>
 </main>
-<footer id="statusbar"><span id="sbLeft"></span><span id="sbRight"></span></footer>
+<footer id="statusbar"><span id="sbLeft"></span><span id="sbCenter"></span><span id="sbRight"></span></footer>
 <div id="toast"></div>
 <div id="resizeTip"></div>
 <script>
@@ -998,11 +1099,52 @@ function toast(msg) {
   toast._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
 }
 
+/* ==================== 动效辅助（数字滚动 / 进度条 / 进度环 / 卡片入场） ==================== */
+function runCountUps(root) {
+  $$('.num-count[data-target]', root).forEach(function (el) {
+    const target = parseFloat(el.getAttribute('data-target'));
+    const dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+    const num = el.querySelector('.hs-num');
+    if (!num || isNaN(target)) return;
+    const t0 = performance.now();
+    (function tick(now) {
+      const k = Math.min(1, (now - t0) / 800);
+      const e = 1 - Math.pow(1 - k, 3);
+      const v = target * e;
+      num.textContent = dec ? v.toFixed(dec) : String(Math.round(v));
+      if (k < 1) requestAnimationFrame(tick);
+    })(performance.now());
+  });
+}
+function animateBars(root) {
+  (root || document).querySelectorAll('.bar i[data-w], .side-ch-bar i[data-w], .stats-ch-bar i[data-w]').forEach(function (el) {
+    const w = parseFloat(el.getAttribute('data-w')) || 0;
+    el.style.width = '0%';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { el.style.width = w + '%'; });
+    });
+  });
+}
+function animateRings(root) {
+  (root || document).querySelectorAll('.ring-fg[data-off]').forEach(function (el) {
+    const off = el.getAttribute('data-off');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { el.setAttribute('stroke-dashoffset', off); });
+    });
+  });
+}
+function staggerIn(sel) {
+  $$(sel).forEach(function (el, i) {
+    el.classList.add('card-enter');
+    el.style.animationDelay = (i * 100) + 'ms';
+  });
+}
+
 /* ==================== 书籍 / 章节 / 题目 索引 ==================== */
 /* 扩展点 1：新书/新章节只需在 problems 中追加题目，此处自动聚合 */
 const BOOKS = [
-  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6a1b9a', color2: '#6a1b9a', blurb: '紫书 · 语言基础与算法入门，覆盖第 1~9 章共 114 道例题与习题。' },
-  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#1565c0', color2: '#1565c0', blurb: '蓝书 · 算法进阶与实战训练，覆盖第 1~6 章共 60 道例题与习题。' }
+  { id: 'aoapc2', title: '算法竞赛入门经典（第2版）', short: '入门经典', author: '刘汝佳', color: '#6a1b9a', color2: '#6a1b9a', coverFrom: '#4a148c', coverTo: '#6a1b9a', coverTitle: '算法竞赛<br>入门经典', accent: '#f0c060', subtitle: '紫书 · 语言基础与算法入门', blurb: '覆盖第 1~9 章共 144 道例题与习题。' },
+  { id: 'tiac', title: '算法竞赛入门经典 · 训练指南', short: '训练指南', author: '刘汝佳', color: '#1565c0', color2: '#1565c0', coverFrom: '#0d47a1', coverTo: '#1565c0', coverTitle: '训练指南', accent: '#6aa7e8', subtitle: '蓝书 · 算法进阶与实战训练', blurb: '覆盖第 1~6 章共 60 道例题与习题。' }
 ];
 function bookOf(id) { return BOOKS.find(function (b) { return b.id === id; }) || BOOKS[0]; }
 
@@ -1050,7 +1192,7 @@ function progressRingHtml(done, total, size, stroke) {
   return '<span class="ring-wrap" style="width:' + size + 'px;height:' + size + 'px">' +
     '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
     '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(45,125,70,0.18)" stroke-width="' + stroke + '"/>' +
-    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#2d7d46" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+    '<circle class="ring-fg" data-off="' + off + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#2d7d46" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
     '</svg><span class="ring-text" style="font-size:' + (size / 4) + 'px">' + done + '/' + total + '</span></span>';
 }
 const CHAPTERS = buildChapters();
@@ -1095,12 +1237,29 @@ function router() {
   const h = location.hash || '#/';
   for (let i = 0; i < routes.length; i++) {
     const mm = h.match(routes[i].re);
-    if (mm) { routes[i].fn(mm); animateIn(); return; }
+    if (mm) { applyRoute(function () { routes[i].fn(mm); }); return; }
   }
-  viewHome(null);
-  animateIn();
+  applyRoute(function () { viewHome(null); });
 }
-/* 视图切换淡入 */
+/* 视图切换：先淡出旧视图，再渲染新视图并淡入（淡入淡出 300ms） */
+function applyRoute(fn) {
+  const panel = $('#problemPanel');
+  const visible = (panel && !panel.classList.contains('hidden')) ? panel : $('#view');
+  if (applyRoute._t) clearTimeout(applyRoute._t);
+  if (visible) {
+    visible.classList.remove('page-anim');
+    visible.classList.add('page-out');
+    applyRoute._t = setTimeout(function () {
+      visible.classList.remove('page-out');
+      fn();
+      animateIn();
+    }, 120);
+  } else {
+    fn();
+    animateIn();
+  }
+}
+/* 视图切换淡入 + 全局动效（进度条 / 进度环 / 卡片入场 / 数字滚动） */
 function animateIn() {
   const els = [$('#view'), $('#pdescPanel'), $('#peditPanel')];
   for (let i = 0; i < els.length; i++) {
@@ -1110,6 +1269,10 @@ function animateIn() {
     void el.offsetWidth;
     el.classList.add('page-anim');
   }
+  animateBars(document);
+  animateRings(document);
+  staggerIn('.hs-card, .book-card, .recent-card, .stat-card, .ch-card');
+  runCountUps(document);
 }
 function go(hash) { location.hash = hash; }
 
@@ -1146,6 +1309,13 @@ function renderSidebar() {
     if (expandedBooks.indexOf(ab) < 0) { expandedBooks = [ab]; saveExpanded(); }
   }
   suppressAutoExpand = false;
+  const rail = $('#sideRail');
+  if (rail) {
+    rail.innerHTML = '<a class="rail-btn" data-nav="#/" title="首页">🏠</a>' +
+      BOOKS.map(function (b) {
+        return '<a class="rail-btn" data-nav="#/book/' + b.id + '" title="' + esc(b.title) + '">' + (b.id === 'aoapc2' ? '📕' : '📘') + '</a>';
+      }).join('');
+  }
   $('#sideBooks').innerHTML = BOOKS.map(function (b) {
     const list = problemsOfBook(b.id);
     const done = list.filter(function (p) { return isSolved(p.id); }).length;
@@ -1160,10 +1330,14 @@ function renderSidebar() {
       '<div class="side-book-chapters' + (expanded ? ' open' : '') + '">' +
       (chs.map(function (c) {
         const cd = c.problems.filter(function (p) { return isSolved(p.id); }).length;
+        const pct = c.problems.length ? Math.round(cd / c.problems.length * 100) : 0;
         let active = false;
         if (current && current.kind === 'chapter' && current.chapterId === c.id) active = true;
         if (current && current.kind === 'problem' && current.problem && current.problem.chapterId === c.id) active = true;
-        return '<a class="side-ch' + (active ? ' active' : '') + '" data-nav="#/chapter/' + c.id + '"><span>第' + c.num + '章 ' + esc(c.title) + '</span><em>' + cd + '/' + c.problems.length + '</em></a>';
+        return '<a class="side-ch' + (active ? ' active' : '') + '" data-nav="#/chapter/' + c.id + '">' +
+          '<span class="side-ch-name">第' + c.num + '章 ' + esc(c.title) + '</span>' +
+          '<span class="side-ch-bar"><i data-w="' + pct + '"></i></span>' +
+          '<em>' + cd + '/' + c.problems.length + '</em></a>';
       }).join('') || '<div class="side-empty">暂无题目</div>') +
       '</div></div>';
   }).join('');
@@ -1185,9 +1359,10 @@ function viewHome() {
   const total = problems.length;
   const done = solvedCount();
   const rate = total ? (done / total * 100) : 0;
+  const pct = total ? Math.round(done / total * 100) : 0;
   const az = problemsOfBook('aoapc2'), tl = problemsOfBook('tiac');
-  const azDone = az.filter(function (p) { return isSolved(p.id); }).length;
-  const tlDone = tl.filter(function (p) { return isSolved(p.id); }).length;
+  const rateCls = rate < 10 ? ' low' : (rate > 50 ? ' high' : '');
+  const pctCls = pct < 10 ? ' low' : (pct > 50 ? ' high' : '');
   $('#view').innerHTML =
     '<div class="page">' +
     '  <div class="page-head glass">' +
@@ -1195,25 +1370,24 @@ function viewHome() {
     '    <div class="page-sub">基于《算法竞赛入门经典（第2版）》与《算法竞赛入门经典 · 训练指南》的本地刷题平台</div>' +
     '  </div>' +
     '  <div class="home-stats">' +
-    '    <div class="hs-card"><span class="hs-label">总题数</span><span class="hs-value">' + total + '<em> 题</em></span></div>' +
-    '    <div class="hs-card"><span class="hs-label">已解决</span><span class="hs-value">' + done + '<em> 题</em></span></div>' +
-    '    <div class="hs-card"><span class="hs-label">通过率</span><span class="hs-value">' + rate.toFixed(2) + '<em>%</em></span></div>' +
-    '    <div class="hs-card"><span class="hs-label">入门经典进度</span><span class="hs-value">' + azDone + '<em> / ' + az.length + '</em></span></div>' +
-    '    <div class="hs-card"><span class="hs-label">训练指南进度</span><span class="hs-value">' + tlDone + '<em> / ' + tl.length + '</em></span></div>' +
+    '    <div class="hs-card"><div class="hs-value num-count" data-target="' + total + '" data-dec="0"><b class="hs-num">0</b><em> 题</em></div><div class="hs-label">总题数</div></div>' +
+    '    <div class="hs-card"><div class="hs-value num-count" data-target="' + done + '" data-dec="0"><b class="hs-num">0</b><em> 题</em></div><div class="hs-label">已解决</div></div>' +
+    '    <div class="hs-card"><div class="hs-value num-count' + rateCls + '" data-target="' + rate.toFixed(2) + '" data-dec="2"><b class="hs-num">0</b><em>%</em></div><div class="hs-label">通过率</div></div>' +
+    '    <div class="hs-card"><div class="hs-value num-count' + pctCls + '" data-target="' + pct + '" data-dec="0"><b class="hs-num">0</b><em>%</em></div><div class="hs-label">完成进度</div></div>' +
     '  </div>' +
     '  <div class="book-grid">' + BOOKS.map(bookCardHtml).join('') + '</div>' +
     '  <div class="recent-section">' +
     '    <div class="sec-head" style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><h3 style="font-size:16px;color:var(--text)">⏩ 继续刷题</h3><span style="font-size:13px;color:var(--text-3)">最近访问的 3 道题目</span></div>' +
     '    <div class="recent-grid">' + (recentProblems().length ? recentProblems().map(function (p) {
       const ch = chapterOf(p.chapterId);
-      return '<a class="recent-card glass" data-nav="#/problem/' + p.id + '">' +
+      return '<a class="recent-card" data-nav="#/problem/' + p.id + '">' +
         '<span class="recent-st">' + (isSolved(p.id) ? '✅' : '⚪') + '</span>' +
         '<span class="recent-info"><span class="recent-code">' + esc(p.code) + '</span><br>' +
         '<span class="recent-title">' + esc(p.title) + '</span><br>' +
-        '<span class="recent-ch">' + esc(bookOf(p.book).short) + ' · 第' + ch.num + '章 ' + esc(ch.title) + '</span>' +
+        '<span class="recent-ch">' + esc(bookOf(p.book).short) + ' · 第' + ch.num + '章 ' + esc(ch.title) + '</span><br>' +
         '<span class="recent-state-chip ' + (isSolved(p.id) ? 'done' : 'todo') + '">' + (isSolved(p.id) ? '✅ 已解决' : '⚪ 未开始') + '</span></span>' +
         '</a>';
-    }).join('') : '<div class="recent-card glass"><span class="recent-empty">还没有浏览记录，去题库逛逛吧～</span></div>') + '</div>' +
+    }).join('') : '<div class="recent-card"><span class="recent-empty">还没有浏览记录，去题库逛逛吧～</span></div>') + '</div>' +
     '  </div>' +
     '</div>';
   renderSidebar('aoapc2');
@@ -1222,16 +1396,17 @@ function viewHome() {
 function bookCardHtml(b) {
   const list = problemsOfBook(b.id);
   const done = list.filter(function (p) { return isSolved(p.id); }).length;
-  return '<div class="book-card glass" data-nav="#/book/' + b.id + '">' +
-    '<div class="book-cover" style="background:linear-gradient(160deg,' + b.color + ',' + b.color2 + ')">' +
-    '  <div class="book-cover-title">' + esc(b.title) + '</div>' +
-    '  <div class="book-cover-author">' + esc(b.author) + '</div>' +
+  return '<div class="book-card" data-nav="#/book/' + b.id + '">' +
+    '<div class="book-cover" style="background:linear-gradient(160deg,' + b.coverFrom + ',' + b.coverTo + ')">' +
+    '  <div class="book-cover-title">' + b.coverTitle + '</div>' +
+    '  <div class="book-cover-author">' + esc(b.author) + ' 著</div>' +
     '</div>' +
     '<div class="book-meta">' +
-    '  <div class="book-name">' + esc(b.title) + '</div>' +
-    '  <div class="book-blurb">' + esc(b.blurb) + '</div>' +
+    '  <div class="book-name" style="color:' + b.accent + '">' + esc(b.title) + '</div>' +
+    '  <div class="book-blurb">' + esc(b.subtitle) + '</div>' +
     '  <div class="book-progress">' + progressRingHtml(done, list.length, 58, 5) +
-    '    <span class="bp-label">已解决 <b style="color:var(--success)">' + done + '</b> / ' + list.length + ' 题<br><span style="font-size:12px;color:var(--text-3)">点击卡片进入 →</span></span></div>' +
+    '    <span class="bp-label">已解决 <b style="color:var(--success)">' + done + '</b> / ' + list.length + ' 题</span></div>' +
+    '  <span class="book-enter">进入题库 →</span>' +
     '</div></div>';
 }
 
@@ -1249,7 +1424,7 @@ function viewStats() {
     const pct = c.problems.length ? Math.round(cd / c.problems.length * 100) : 0;
     return '<div class="stats-ch-row" data-nav="#/chapter/' + c.id + '">' +
       '<span class="stats-ch-name">' + esc(bookOf(c.book).short) + ' · 第' + c.num + '章 ' + esc(c.title) + '</span>' +
-      '<span class="stats-ch-bar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="stats-ch-bar"><i data-w="' + pct + '"></i></span>' +
       '<span class="stats-ch-num">' + cd + '/' + c.problems.length + '</span></div>';
   }).join('');
   /* 各书籍进度环 */
@@ -1269,8 +1444,8 @@ function viewStats() {
     '    <div class="page-sub">刷题进度一目了然</div>' +
     '  </div>' +
     '  <div class="stats-grid">' +
-    '    <div class="stat-card glass"><div class="stat-label">总解题数</div><div class="stat-big">' + done + '<em> / ' + total + ' 题</em></div></div>' +
-    '    <div class="stat-card glass"><div class="stat-label">通过率</div><div class="stat-big">' + rate.toFixed(2) + '<em>%</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">总解题数</div><div class="stat-big num-count" data-target="' + done + '" data-dec="0"><b class="hs-num">0</b><em> / ' + total + ' 题</em></div></div>' +
+    '    <div class="stat-card glass"><div class="stat-label">通过率</div><div class="stat-big num-count" data-target="' + rate.toFixed(2) + '" data-dec="2"><b class="hs-num">0</b><em>%</em></div></div>' +
     '    <div class="stat-card glass"><div class="stat-label">已攻克章节</div><div class="stat-big">' + CHAPTERS.filter(function (c) { return c.problems.every(function (p) { return isSolved(p.id); }); }).length + '<em> / ' + CHAPTERS.length + ' 章</em></div></div>' +
     '  </div>' +
     '  <div class="glass stats-chapters"><div style="font-size:16px;font-weight:700;margin-bottom:6px">📖 各章节进度 <span style="font-size:13px;color:var(--text-3);font-weight:400">（点击跳转到章节）</span></div>' + chRows + '</div>' +
@@ -1316,7 +1491,7 @@ function chapterCardHtml(c) {
     '<div class="ch-num">第 ' + c.num + ' 章</div>' +
     '<div class="ch-title">' + esc(c.title) + '</div>' +
     '<div class="ch-count">例题 ' + ex + ' 道 · 习题 ' + hw + ' 道 · 已解决 ' + done + '/' + c.problems.length + '</div>' +
-    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="bar"><i data-w="' + pct + '"></i></div>' +
     '</div>';
 }
 
@@ -1839,17 +2014,17 @@ function initParticles() {
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext('2d');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLORS = ['74, 125, 181', '74, 192, 181', '122, 93, 181'];
+  const COLORS = ['138, 184, 232'];
   let w = 0, h = 0, particles = [], raf = 0;
   function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
   function init() {
     particles = [];
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 60; i++) {
       particles.push({
         x: Math.random() * w, y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
         r: 2 + Math.random() * 4,
-        o: 0.2 + Math.random() * 0.4,
+        o: 0.3 + Math.random() * 0.2,
         c: COLORS[Math.floor(Math.random() * COLORS.length)]
       });
     }
@@ -1871,7 +2046,7 @@ function initParticles() {
         const dx = a.x - b.x, dy = a.y - b.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < 22500) {
-          ctx.strokeStyle = 'rgba(74, 125, 181,' + (0.16 * (1 - Math.sqrt(d2) / 150)).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(138, 184, 232,' + (0.16 * (1 - Math.sqrt(d2) / 150)).toFixed(3) + ')';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -2149,22 +2324,26 @@ function renderSearch(q, dd) {
 /* ==================== 底部状态栏 ==================== */
 function updateStatusBar() {
   const left = $('#sbLeft');
+  const center = $('#sbCenter');
   const right = $('#sbRight');
-  if (!left || !right) return;
+  if (!left || !center || !right) return;
   const total = problems.length;
   const done = solvedCount();
+  left.innerHTML = '←/→ 切换题目';
   if (current && current.kind === 'problem') {
     const p = current.problem;
-    left.innerHTML = '当前题目：' + esc(p.code) + ' · ' + esc(p.title) + (isSolved(p.id) ? ' · ✅ 已解决' : ' · ⚪ 未开始');
-    right.innerHTML = '代码行数：' + lineCount() + ' 行　|　已解决 ' + done + '/' + total;
+    center.innerHTML = '当前：<b>' + esc(p.code) + '</b>·' + esc(p.title) + (isSolved(p.id) ? ' · ✅ 已解决' : ' · ⚪ 未开始');
   } else if (current && current.kind === 'chapter') {
     const ch = chapterOf(current.chapterId);
-    left.innerHTML = '第 ' + ch.num + ' 章 · ' + esc(ch.title);
-    right.innerHTML = '已解决 ' + done + '/' + total;
+    center.innerHTML = '当前：第 ' + ch.num + ' 章 · ' + esc(ch.title);
+  } else if (current && current.kind === 'book') {
+    center.innerHTML = '当前：' + esc(bookOf(current.bookId).title);
+  } else if (current && current.kind === 'stats') {
+    center.innerHTML = '📊 统计仪表盘';
   } else {
-    left.innerHTML = 'AOAPC OJ · 原型版（' + total + ' 题）';
-    right.innerHTML = '←/→ 切换题目　|　已解决 ' + done + '/' + total;
+    center.innerHTML = 'AOAPC OJ · 原型版';
   }
+  right.innerHTML = '已解决 ' + done + ' / ' + total + ' 题';
 }
 
 /* ==================== 全局事件与启动 ==================== */
