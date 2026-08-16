@@ -84,8 +84,8 @@
 /* ==================== 可拖拽分隔条 ==================== */
 #sideDivider { grid-area: sd; position: relative; cursor: col-resize; z-index: 5; }
 #sideDivider::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--border); transition: background .2s; }
-#vDivider { position: relative; cursor: row-resize; }
-#vDivider::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--border); transition: background .2s; }
+#vDivider { position: relative; cursor: col-resize; z-index: 5; }
+#vDivider::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: rgba(232, 168, 56, 0.15); transition: background .2s; }
 #judgeDrag { position: relative; cursor: row-resize; flex: 0 0 auto; }
 #judgeDrag::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--border); transition: background .2s; }
 #sideDivider:hover::after, #vDivider:hover::after, #judgeDrag:hover::after,
@@ -461,13 +461,13 @@ a { color: inherit; }
 .p-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .tag { font-size: 12px; padding: 3px 12px; border-radius: 16px; background: rgba(42, 74, 122, 0.4); color: #8ab8e8; font-style: normal; white-space: nowrap; }
 .list-empty { text-align: center; padding: 46px; color: var(--text-3); }
-/* 题目详情页 */
+/* 题目详情页：左右分栏（左 45% 描述 / 右 55% 编辑+评测） */
 #problemPanel {
   display: grid;
-  grid-template-rows: minmax(0, var(--top-pct, 45%)) 4px minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--dcol-pct, 45%)) 1px minmax(0, 1fr);
   padding: 14px 20px;
 }
-#pdescPanel { overflow: auto; padding-right: 8px; }
+#pdescPanel { overflow-y: auto; overflow-x: hidden; padding-right: 10px; min-width: 0; }
 .desc-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .crumb { font-size: 13px; color: var(--text-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .crumb a { color: #8ab8e8; text-decoration: none; }
@@ -499,7 +499,10 @@ a { color: inherit; }
 .kv { display: grid; grid-template-columns: 88px 1fr; gap: 7px 12px; font-size: 13px; color: var(--text-2); }
 .kv b { color: var(--text-3); font-weight: 600; }
 /* 代码编辑区 */
-#peditPanel { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+#peditPanel { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+#peditTop { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+#peditBottom { flex: 0 0 var(--judge-pct, 30%); min-height: 46px; display: flex; flex-direction: column; }
+#peditBottom.collapsed { flex-basis: 38px; }
 #editorToolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
 .et-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .et-left b { font-size: 14px; }
@@ -704,7 +707,7 @@ a { color: inherit; }
   .rail-btn:hover { background: var(--tint); color: var(--text); border-color: var(--primary); transform: scale(1.06); }
 }
 @media (max-width: 1240px) {
-  #problemPanel { grid-template-rows: auto minmax(420px, 1fr); overflow: auto; }
+  #problemPanel { grid-template-columns: 1fr; grid-template-rows: minmax(300px, auto) minmax(0, 1fr); overflow: auto; }
   #vDivider { display: none; }
   #pdescPanel { overflow: visible; }
   #editorWrap { min-height: 380px; }
@@ -880,6 +883,45 @@ body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 .tc-card[data-state="running"] { border-color: rgba(232, 168, 56, 0.6); }
 #resizeTip { background: #101a30; color: #f0d080; border-color: rgba(232, 168, 56, 0.4); }
 .logo-badge { box-shadow: 0 4px 12px rgba(232, 168, 56, 0.3); }
+
+/* ==================== 布局重构 v4（题目页左右分栏 + 目录自动收起） ==================== */
+/* ---- 题目页右栏：编辑器（上 70%）+ 评测区（下 30%） ---- */
+#peditTop > #editorWrap { flex: 1 1 auto; min-height: 0; }
+#peditTop > #editorToolbar { flex: none; }
+#judgePanel { flex: 1 1 auto; height: auto; min-height: 0; }
+#judgePanel.collapsed { height: 38px; flex: 0 0 38px; }
+#judgePanel.collapsed #judgeBody { display: none; }
+#judgeDrag { flex: 0 0 auto; }
+/* 评测区操作按钮 */
+#judgePanel .judge-head { flex-wrap: wrap; }
+/* ---- 侧边栏收起（题目页自动收起为 48px，仅保留展开按钮） ---- */
+.sb-toggle {
+  display: none;
+  align-items: center; justify-content: center;
+  width: 34px; height: 34px;
+  margin: 2px auto;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.3);
+  background: rgba(232, 168, 56, 0.08);
+  color: #e8a838;
+  font-size: 14px;
+  cursor: pointer;
+  flex: none;
+  transition: background .2s, transform .2s, border-color .2s;
+}
+.sb-toggle:hover { background: rgba(232, 168, 56, 0.18); transform: scale(1.05); border-color: rgba(232, 168, 56, 0.55); }
+#sidebar .sb-toggle { display: flex; }
+body.sb-collapsed { --side-w: 48px; }
+body.sb-collapsed #sidebar { width: 48px; }
+body.sb-collapsed #sidebar .side-body,
+body.sb-collapsed #sidebar .side-rail { display: none !important; }
+body.sb-collapsed #sidebar .sb-toggle { margin: 10px auto; }
+/* ≤1400px 图标模式：收起状态下禁用悬停展开 */
+@media (max-width: 1400px) {
+  body.sb-collapsed { grid-template-columns: 48px minmax(0, 1fr); }
+  body.sb-collapsed #sidebar { width: 48px; }
+  body.sb-collapsed #sidebar:hover { width: 48px; box-shadow: none; }
+}
 </style>
 </head>
 <body>
@@ -902,6 +944,7 @@ body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   </div>
 </header>
 <aside id="sidebar">
+  <button class="sb-toggle" id="sbToggle" title="收起目录">◀</button>
   <div class="side-body">
     <a class="side-home" data-nav="#/">🏠 首页</a>
     <div class="side-book-hint">📚 点击书籍标题展开/收起章节</div>
@@ -915,52 +958,56 @@ body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   <div id="view"></div>
   <div id="problemPanel" class="hidden">
     <div id="pdescPanel"></div>
-    <div id="vDivider" title="拖拽调整描述区/编辑区占比（20%~80%）"></div>
+    <div id="vDivider" title="拖拽调整左右分栏占比（25%~65%）"></div>
     <div id="peditPanel">
-      <div id="editorLoading" class="editor-loading hidden"><div class="spinner"></div><span>切换题目中…</span></div>
-      <div id="editorToolbar" class="glass">
-        <div class="et-nav">
-          <button class="btn ghost xs" id="prevBtn" title="上一题（←）">◀ 上一题</button>
-          <span class="et-nav-title" id="etNavTitle">—</span>
-          <button class="btn ghost xs" id="nextBtn" title="下一题（→）">下一题 ▶</button>
+      <div id="peditTop">
+        <div id="editorLoading" class="editor-loading hidden"><div class="spinner"></div><span>切换题目中…</span></div>
+        <div id="editorToolbar" class="glass">
+          <div class="et-nav">
+            <button class="btn ghost xs" id="prevBtn" title="上一题（←）">◀ 上一题</button>
+            <span class="et-nav-title" id="etNavTitle">—</span>
+            <button class="btn ghost xs" id="nextBtn" title="下一题（→）">下一题 ▶</button>
+          </div>
+          <div class="et-bar">
+            <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span><span class="hash-state" id="hashState">🔖 参考实现：未设定</span></div>
+            <div class="et-right">
+              <button class="btn ghost sm" id="resetBtn" title="恢复初始代码框架">↺ 重置</button>
+              <button class="btn ghost sm" id="resetCodeBtn" title="确认后恢复为本题初始代码">♻ 重置代码</button>
+              <button class="btn ghost sm" id="markBtn" title="将当前代码设定为本题参考实现（用于哈希判定）">🔖 标记为正确</button>
+            </div>
+          </div>
         </div>
-        <div class="et-bar">
-          <div class="et-left"><b>📝 代码编辑</b><span class="et-meta">C++17 · 限时 1s · 内存 50MB（前端模拟）</span><span class="hash-state" id="hashState">🔖 参考实现：未设定</span></div>
-          <div class="et-right">
-            <button class="btn ghost sm" id="resetBtn" title="恢复初始代码框架">↺ 重置</button>
-            <button class="btn ghost sm" id="resetCodeBtn" title="确认后恢复为本题初始代码">♻ 重置代码</button>
-            <button class="btn ghost sm" id="markBtn" title="将当前代码设定为本题参考实现（用于哈希判定）">🔖 标记为正确</button>
-            <button class="btn ghost sm" id="runBtn" title="手动输入数据，模拟运行并查看输出">▶ 运行</button>
-            <button class="btn primary sm" id="submitBtn" title="自动跑该题 5 个测试点并判定">📤 提交</button>
+        <div id="editorWrap"><textarea id="codeEditor" spellcheck="false" autocomplete="off"></textarea></div>
+        <div id="runPanel" class="run-panel hidden">
+          <div class="run-head">
+            <b>🧪 运行 · 自定义输入</b>
+            <span class="run-hint">模拟执行当前代码（基于代码 SHA-256 + 输入确定性生成输出），不做测试点比对</span>
+            <button class="btn ghost xs" id="runCollapse" title="收起">✕ 收起</button>
+          </div>
+          <textarea id="runInput" spellcheck="false" placeholder="在此输入自定义测试数据（多行文本），例如：&#10;5&#10;3 1 4 2 5"></textarea>
+          <div class="run-actions">
+            <button class="btn ghost sm" id="runExec">⚡ 执行</button>
+            <span class="run-status" id="runStatus">等待执行…</span>
+          </div>
+          <div class="run-out-wrap">
+            <div class="run-out-label">程序输出（模拟）</div>
+            <pre id="runOutput" class="run-output">（点击“执行”后，模拟输出将显示在这里）</pre>
           </div>
         </div>
       </div>
-      <div id="editorWrap"><textarea id="codeEditor" spellcheck="false" autocomplete="off"></textarea></div>
-      <div id="runPanel" class="run-panel hidden">
-        <div class="run-head">
-          <b>🧪 运行 · 自定义输入</b>
-          <span class="run-hint">模拟执行当前代码（基于代码 SHA-256 + 输入确定性生成输出），不做测试点比对</span>
-          <button class="btn ghost xs" id="runCollapse" title="收起">✕ 收起</button>
+      <div id="judgeDrag" title="拖拽调整评测区占比（15%~50%）"></div>
+      <div id="peditBottom">
+        <div id="judgePanel">
+          <div class="judge-head">
+            <b>🧪 评测结果</b>
+            <button class="btn ghost sm" id="runBtn" title="手动输入数据，模拟运行并查看输出">▶ 运行</button>
+            <button class="btn primary sm" id="submitBtn" title="自动跑该题 5 个测试点并判定">📤 提交</button>
+            <span id="judgeSummary"></span>
+            <div id="judgeProgressWrap"><div id="judgeProgress"></div></div>
+            <button class="btn ghost xs" id="judgeToggle" title="折叠/展开评测区">▼</button>
+          </div>
+          <div id="judgeBody"><div id="judgeCards"></div></div>
         </div>
-        <textarea id="runInput" spellcheck="false" placeholder="在此输入自定义测试数据（多行文本），例如：&#10;5&#10;3 1 4 2 5"></textarea>
-        <div class="run-actions">
-          <button class="btn ghost sm" id="runExec">⚡ 执行</button>
-          <span class="run-status" id="runStatus">等待执行…</span>
-        </div>
-        <div class="run-out-wrap">
-          <div class="run-out-label">程序输出（模拟）</div>
-          <pre id="runOutput" class="run-output">（点击“执行”后，模拟输出将显示在这里）</pre>
-        </div>
-      </div>
-      <div id="judgeDrag" title="拖拽调整评测区高度（100~400px）"></div>
-      <div id="judgePanel">
-        <div class="judge-head">
-          <b>🧪 评测结果</b>
-          <span id="judgeSummary"></span>
-          <div id="judgeProgressWrap"><div id="judgeProgress"></div></div>
-          <button class="btn ghost xs" id="judgeToggle" title="折叠/展开评测区">▼</button>
-        </div>
-        <div id="judgeBody"><div id="judgeCards"></div></div>
       </div>
     </div>
   </div>
@@ -1457,6 +1504,7 @@ function toggleBook(id) {
 /* ==================== 首页：书籍导航 ==================== */
 function viewHome() {
   current = { kind: 'home' };
+  sbCollapsed = false; applySbCollapsed(); /* 首页：目录默认展开 */
   hideProblemPanel();
   const total = problems.length;
   const done = solvedCount();
@@ -1516,6 +1564,7 @@ function bookCardHtml(b) {
 /* ==================== 统计仪表盘 ==================== */
 function viewStats() {
   current = { kind: 'stats' };
+  sbCollapsed = false; applySbCollapsed(); /* 统计页：目录默认展开 */
   hideProblemPanel();
   const total = problems.length;
   const done = solvedCount();
@@ -1560,6 +1609,7 @@ function viewStats() {
 function viewBook(mm) {
   const b = bookOf(mm[1]);
   current = { kind: 'book', bookId: b.id };
+  sbCollapsed = false; applySbCollapsed(); /* 书籍页：目录默认展开 */
   hideProblemPanel();
   const chs = CHAPTERS.filter(function (c) { return c.book === b.id; });
   if (chs.length === 0) {
@@ -1605,6 +1655,7 @@ function viewChapter(mm) {
   if (!ch) { go('#/'); return; }
   filters.type = 'all'; filters.knowledge = new Set(); filters.q = '';
   current = { kind: 'chapter', chapterId: ch.id };
+  sbCollapsed = false; applySbCollapsed(); /* 章节列表页：目录默认展开 */
   hideProblemPanel();
   $('#view').innerHTML =
     '<div class="page chapter-page">' +
@@ -1700,6 +1751,7 @@ function viewProblem(mm) {
   const p = problemOf(mm[1]);
   if (!p) { go('#/'); return; }
   current = { kind: 'problem', problemId: p.id, problem: p };
+  sbCollapsed = true; applySbCollapsed(); /* 进入题目：目录自动收起 */
   showProblemPanel();
   $('#pdescPanel').innerHTML = problemDescHtml(p);
   renderJudgeArea(p);
@@ -1974,18 +2026,36 @@ function markAsCorrect() {
 
 /* ==================== 可调节面板（拖拽 + 持久化） ==================== */
 const LAYOUT_KEY = 'aoapc_layout';
-let layout = { sideW: 320, topPct: 45, judgeH: 200, judgeCollapsed: false };
+let layout = { sideW: 320, topPct: 45, judgeH: 200, judgeCollapsed: false, dcolPct: 45, judgePct: 30 };
 try { Object.assign(layout, JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}')); } catch (e) {}
 function applyLayout() {
   const st = document.documentElement.style;
   st.setProperty('--side-w', layout.sideW + 'px');
   st.setProperty('--top-pct', layout.topPct + '%');
   st.setProperty('--judge-h', layout.judgeH + 'px');
+  st.setProperty('--dcol-pct', (layout.dcolPct || 45) + '%');
+  st.setProperty('--judge-pct', (layout.judgePct || 30) + '%');
   const jp = $('#judgePanel');
   if (jp) jp.classList.toggle('collapsed', !!layout.judgeCollapsed);
+  const pb = $('#peditBottom');
+  if (pb) pb.classList.toggle('collapsed', !!layout.judgeCollapsed);
   updateJudgeToggleIcon();
 }
 function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) {} }
+
+/* ==================== 侧边栏自动收起（题目页自动收起为 48px，其他页展开） ==================== */
+const K_SIDEBAR = 'aoapc_sidebar_collapsed';
+let sbCollapsed = false;
+try { sbCollapsed = localStorage.getItem(K_SIDEBAR) === '1'; } catch (e) { sbCollapsed = false; }
+function applySbCollapsed() {
+  document.body.classList.toggle('sb-collapsed', sbCollapsed);
+  const btn = $('#sbToggle');
+  if (btn) {
+    btn.textContent = sbCollapsed ? '☰' : '◀';
+    btn.title = sbCollapsed ? '展开目录' : '收起目录';
+  }
+  try { localStorage.setItem(K_SIDEBAR, sbCollapsed ? '1' : '0'); } catch (e) {}
+}
 function showResizeTip(e, text) {
   const tip = $('#resizeTip');
   if (!tip) return;
@@ -2019,28 +2089,30 @@ function initResizers() {
     document.documentElement.style.setProperty('--side-w', layout.sideW + 'px');
     showResizeTip(ev, '侧栏宽度 ' + layout.sideW + 'px');
   }, saveLayout);
-  /* 描述区 / 编辑区上下占比（20%~80%，默认 45%） */
+  /* 题目页左右分栏占比（25%~65%，默认 45%：描述 45% / 编辑器 55%） */
   bindResizeStart($('#vDivider'), function (ev) {
     const panel = $('#problemPanel');
     if (!panel) return;
     const rect = panel.getBoundingClientRect();
-    const pct = Math.max(20, Math.min(80, (ev.clientY - rect.top) / rect.height * 100));
-    layout.topPct = Math.round(pct);
-    document.documentElement.style.setProperty('--top-pct', layout.topPct + '%');
-    showResizeTip(ev, '描述区 ' + layout.topPct + '% · 编辑区 ' + (100 - layout.topPct) + '%');
+    const pct = Math.max(25, Math.min(65, (ev.clientX - rect.left) / rect.width * 100));
+    layout.dcolPct = Math.round(pct);
+    document.documentElement.style.setProperty('--dcol-pct', layout.dcolPct + '%');
+    showResizeTip(ev, '题目描述 ' + layout.dcolPct + '% · 编辑器 ' + (100 - layout.dcolPct) + '%');
   }, saveLayout);
-  /* 评测区高度（100~400px，默认 200；拖拽条在评测区上方，向上拖为增高） */
+  /* 评测区占比（15%~50%，默认 30%；拖拽条在编辑器与评测区之间，向上拖为增高） */
   const jd = $('#judgeDrag');
   if (jd) {
     jd.addEventListener('mousedown', function (e) {
       e.preventDefault();
-      const startY = e.clientY, startH = layout.judgeH;
+      const startY = e.clientY, startPct = layout.judgePct || 30;
+      const baseH = jd.parentElement ? jd.parentElement.getBoundingClientRect().height : 600;
       document.body.classList.add('resizing');
       const move = function (ev) {
-        const h = Math.max(100, Math.min(400, startH + (startY - ev.clientY)));
-        layout.judgeH = Math.round(h);
-        document.documentElement.style.setProperty('--judge-h', layout.judgeH + 'px');
-        showResizeTip(ev, '评测区高度 ' + layout.judgeH + 'px');
+        const dh = (startY - ev.clientY) / baseH * 100;
+        const pct = Math.max(15, Math.min(50, startPct + dh));
+        layout.judgePct = Math.round(pct);
+        document.documentElement.style.setProperty('--judge-pct', layout.judgePct + '%');
+        showResizeTip(ev, '评测区 ' + layout.judgePct + '% · 编辑器 ' + (100 - layout.judgePct) + '%');
       };
       const up = function () {
         document.removeEventListener('mousemove', move);
@@ -2059,6 +2131,8 @@ function toggleJudge(collapsed) {
   layout.judgeCollapsed = collapsed;
   const jp = $('#judgePanel');
   if (jp) jp.classList.toggle('collapsed', collapsed);
+  const pb = $('#peditBottom');
+  if (pb) pb.classList.toggle('collapsed', collapsed);
   updateJudgeToggleIcon();
   saveLayout();
 }
@@ -2471,6 +2545,12 @@ function bindGlobal() {
     if (head) { e.preventDefault(); toggleBook(head.getAttribute('data-book')); return; }
     onNavClick(e);
   });
+  const sbBtn = document.getElementById('sbToggle');
+  if (sbBtn) sbBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    sbCollapsed = !sbCollapsed;
+    applySbCollapsed();
+  });
   document.getElementById('resetBtn').addEventListener('click', function () {
     if (!editor) return;
     editor.setValue(FRAMEWORK);
@@ -2528,6 +2608,7 @@ function bindGlobal() {
 function init() {
   applyTheme();
   applyLayout();
+  applySbCollapsed();
   bindGlobal();
   bindKeyboardNav();
   initParticles();
