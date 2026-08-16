@@ -205,20 +205,34 @@ function viewHome() {
   hideProblemPanel();
   const total = problems.length;
   const done = solvedCount();
+  const rate = total ? (done / total * 100) : 0;
+  const az = problemsOfBook('aoapc2'), tl = problemsOfBook('tiac');
+  const azDone = az.filter(function (p) { return isSolved(p.id); }).length;
+  const tlDone = tl.filter(function (p) { return isSolved(p.id); }).length;
   $('#view').innerHTML =
     '<div class="page">' +
     '  <div class="page-head glass">' +
     '    <div class="page-title">欢迎来到 AOAPC OJ</div>' +
-    '    <div class="page-sub">基于《算法竞赛入门经典（第2版）》与《算法竞赛入门经典 · 训练指南》的本地刷题平台 · 原型版（当前收录 ' + total + ' 题）</div>' +
-    '    <div class="stats-line">累计已解决 <b>' + done + '</b> / ' + total + ' 题</div>' +
+    '    <div class="page-sub">基于《算法竞赛入门经典（第2版）》与《算法竞赛入门经典 · 训练指南》的本地刷题平台</div>' +
+    '  </div>' +
+    '  <div class="home-stats">' +
+    '    <div class="hs-card"><span class="hs-label">总题数</span><span class="hs-value">' + total + '<em> 题</em></span></div>' +
+    '    <div class="hs-card"><span class="hs-label">已解决</span><span class="hs-value">' + done + '<em> 题</em></span></div>' +
+    '    <div class="hs-card"><span class="hs-label">通过率</span><span class="hs-value">' + rate.toFixed(2) + '<em>%</em></span></div>' +
+    '    <div class="hs-card"><span class="hs-label">入门经典进度</span><span class="hs-value">' + azDone + '<em> / ' + az.length + '</em></span></div>' +
+    '    <div class="hs-card"><span class="hs-label">训练指南进度</span><span class="hs-value">' + tlDone + '<em> / ' + tl.length + '</em></span></div>' +
     '  </div>' +
     '  <div class="book-grid">' + BOOKS.map(bookCardHtml).join('') + '</div>' +
     '  <div class="recent-section">' +
-    '    <div class="sec-head" style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><h3 style="font-size:16px;color:var(--text)">⏩ 继续刷题</h3><span style="font-size:13px;color:var(--text-3)">最近访问的题目</span></div>' +
+    '    <div class="sec-head" style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><h3 style="font-size:16px;color:var(--text)">⏩ 继续刷题</h3><span style="font-size:13px;color:var(--text-3)">最近访问的 3 道题目</span></div>' +
     '    <div class="recent-grid">' + (recentProblems().length ? recentProblems().map(function (p) {
+      const ch = chapterOf(p.chapterId);
       return '<a class="recent-card glass" data-nav="#/problem/' + p.id + '">' +
         '<span class="recent-st">' + (isSolved(p.id) ? '✅' : '⚪') + '</span>' +
-        '<span class="recent-info"><span class="recent-code">' + esc(p.code) + '</span><br><span class="recent-title">' + esc(p.title) + '</span></span>' +
+        '<span class="recent-info"><span class="recent-code">' + esc(p.code) + '</span><br>' +
+        '<span class="recent-title">' + esc(p.title) + '</span><br>' +
+        '<span class="recent-ch">' + esc(bookOf(p.book).short) + ' · 第' + ch.num + '章 ' + esc(ch.title) + '</span>' +
+        '<span class="recent-state-chip ' + (isSolved(p.id) ? 'done' : 'todo') + '">' + (isSolved(p.id) ? '✅ 已解决' : '⚪ 未开始') + '</span></span>' +
         '</a>';
     }).join('') : '<div class="recent-card glass"><span class="recent-empty">还没有浏览记录，去题库逛逛吧～</span></div>') + '</div>' +
     '  </div>' +
@@ -238,8 +252,7 @@ function bookCardHtml(b) {
     '  <div class="book-name">' + esc(b.title) + '</div>' +
     '  <div class="book-blurb">' + esc(b.blurb) + '</div>' +
     '  <div class="book-progress">' + progressRingHtml(done, list.length, 58, 5) +
-    '    <span class="bp-label">已解决 <b style="color:var(--success)">' + done + '</b> / ' + list.length + ' 题</span></div>' +
-    '  <button class="btn primary sm">进入题库 →</button>' +
+    '    <span class="bp-label">已解决 <b style="color:var(--success)">' + done + '</b> / ' + list.length + ' 题<br><span style="font-size:12px;color:var(--text-3)">点击卡片进入 →</span></span></div>' +
     '</div></div>';
 }
 

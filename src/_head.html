@@ -36,7 +36,7 @@
   --tint-strong: rgba(74, 125, 181, 0.24);
   --aurora-accent: rgba(74, 125, 181, 0.5);
   --aurora-green: rgba(45, 125, 70, 0.55);
-  --side-w: 280px;
+  --side-w: 320px;
   --top-pct: 45%;
   --judge-h: 200px;
 }
@@ -61,7 +61,7 @@
   --tint-strong: rgba(74, 125, 181, 0.22);
   --aurora-accent: rgba(74, 125, 181, 0.32);
   --aurora-green: rgba(45, 125, 70, 0.28);
-  --side-w: 280px;
+  --side-w: 320px;
   --top-pct: 45%;
   --judge-h: 200px;
 }
@@ -324,8 +324,8 @@ a { color: inherit; }
 .stats-line b { color: var(--success); font-size: 15px; }
 /* 书籍卡片 */
 .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
-.book-card { display: flex; gap: 20px; padding: 24px; cursor: pointer; transition: transform .3s ease, box-shadow .3s ease; }
-.book-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(10, 22, 40, 0.45); }
+.book-card { display: flex; gap: 20px; padding: 24px; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); transition: transform .3s ease, box-shadow .3s ease; }
+.book-card:hover { transform: translateY(-6px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
 .book-cover {
   width: 120px; height: 160px;
   border-radius: 14px;
@@ -349,6 +349,14 @@ a { color: inherit; }
 .ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--text); }
 .book-progress { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-2); }
 .book-progress .bp-label { line-height: 1.5; }
+
+/* 首页统计信息 */
+.home-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.hs-card { background: rgba(26, 42, 74, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(8px); }
+.hs-label { font-size: 13px; color: var(--text-3); }
+.hs-value { font-size: 24px; font-weight: 800; color: #8ab8e8; line-height: 1.2; }
+.hs-value em { font-style: normal; font-size: 13px; color: var(--text-3); font-weight: 400; }
+
 /* 首页：继续刷题 */
 .recent-section { margin-top: 20px; }
 .recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
@@ -359,6 +367,13 @@ a { color: inherit; }
 .recent-code { font-size: 12px; color: var(--primary); font-weight: 700; }
 .recent-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent-empty { padding: 18px; color: var(--text-3); text-align: center; }
+
+.recent-ch { font-size: 12px; color: var(--text-3); }
+.recent-st { font-size: 15px; }
+.recent-state-chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-top: 3px; display: inline-block; }
+.recent-state-chip.done { background: rgba(45, 125, 70, 0.25); color: #7ac8a8; }
+.recent-state-chip.todo { background: rgba(148, 163, 184, 0.18); color: var(--text-2); }
+
 
 /* 章节卡片 */
 .ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
@@ -677,6 +692,7 @@ a { color: inherit; }
     <input id="globalSearch" type="text" placeholder="搜索题号 / 题目名称 / 知识点…" autocomplete="off">
     <div id="searchDropdown"></div>
   </div>
+  <button class="btn ghost sm" id="randomBtn" title="随机跳转一道题">🎲 随机</button>
   <div class="top-actions">
     <button class="icon-btn" data-nav="#/stats" title="统计仪表盘" aria-label="统计">📊</button>
     <button class="icon-btn" id="themeToggle" title="切换明暗主题" aria-label="切换主题">🌙</button>

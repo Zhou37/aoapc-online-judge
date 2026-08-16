@@ -119,7 +119,7 @@ function markAsCorrect() {
 
 /* ==================== 可调节面板（拖拽 + 持久化） ==================== */
 const LAYOUT_KEY = 'aoapc_layout';
-let layout = { sideW: 280, topPct: 45, judgeH: 200, judgeCollapsed: false };
+let layout = { sideW: 320, topPct: 45, judgeH: 200, judgeCollapsed: false };
 try { Object.assign(layout, JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}')); } catch (e) {}
 function applyLayout() {
   const st = document.documentElement.style;
@@ -585,7 +585,7 @@ function updateStatusBar() {
     right.innerHTML = '已解决 ' + done + '/' + total;
   } else {
     left.innerHTML = 'AOAPC OJ · 原型版（' + total + ' 题）';
-    right.innerHTML = '已解决 ' + done + '/' + total;
+    right.innerHTML = '←/→ 切换题目　|　已解决 ' + done + '/' + total;
   }
 }
 
@@ -632,6 +632,12 @@ function bindGlobal() {
     }
   });
   $('#topbar').addEventListener('click', onNavClick);
+  document.getElementById('randomBtn').addEventListener('click', function () {
+    if (!problems.length) return;
+    const p = problems[Math.floor(Math.random() * problems.length)];
+    go('#/problem/' + p.id);
+    toast('🎲 随机一题：' + esc(p.code) + ' ' + esc(p.title));
+  });
   document.getElementById('runBtn').addEventListener('click', function () { toggleRunPanel(true); if (layout.judgeCollapsed) toggleJudge(false); });
   document.getElementById('runCollapse').addEventListener('click', function () { toggleRunPanel(false); });
   document.getElementById('runExec').addEventListener('click', runExec);
@@ -668,7 +674,7 @@ function init() {
   initParticles();
   initMouseGlow();
   const foot = $('#sideFoot');
-  if (foot) foot.innerHTML = 'AOAPC OJ · 原型版（' + problems.length + ' 题）<br>数据源：problems 数组<br>状态：localStorage 本地持久化';
+  if (foot) foot.innerHTML = '数据源：problems 数组<br>状态：localStorage 本地持久化<br>共 ' + problems.length + ' 题';
   if (!location.hash) { history.replaceState(null, '', '#/'); }
   router();
   updateStatusBar();

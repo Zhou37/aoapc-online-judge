@@ -8,7 +8,7 @@ $parts = @(
   'src\_data_4.js', 'src\_data_5.js', 'src\_data_6.js',
   'src\_data_7.js', 'src\_data_8.js', 'src\_data_9.js', 'src\_data_10.js',
   'src\_data_11.js', 'src\_data_12.js', 'src\_data_13.js',
-  'src\_data_14.js', 'src\_data_15.js', 'src\_data_16.js',
+  'src\_data_14.js', 'src\_data_15.js', 'src\_data_16.js', 'src\_data_17.js',
   'src\_mid.html',
   'src\_app_1.js', 'src\_app_2.js', 'src\_app_3.js',
   'src\_tail.html'
