@@ -922,6 +922,61 @@ body.sb-collapsed #sidebar .sb-toggle { margin: 10px auto; }
   body.sb-collapsed #sidebar { width: 48px; }
   body.sb-collapsed #sidebar:hover { width: 48px; box-shadow: none; }
 }
+
+/* ==================== 封面美化 v5（双层边框 + 复合阴影 + 悬停光晕） ==================== */
+.book-cover {
+  width: 120px; height: 168px; flex: none;
+  border-radius: 12px;
+  border: 2px solid rgba(232, 168, 56, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(232, 168, 56, 0.1);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 10px 10px 12px;
+  color: #fff;
+  position: relative; overflow: hidden;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.book-cover::before { /* 内层描边：inset 4px + 1px 白色细线 */
+  content: ''; position: absolute; inset: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  pointer-events: none; z-index: 2;
+}
+.book-cover::after { /* 对角高光 */
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 42%);
+  pointer-events: none; z-index: 1;
+}
+.book-cover-shine { /* 顶部柔和光晕 */
+  position: absolute; left: -25%; top: -30%; width: 95%; height: 95%;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.12), transparent 62%);
+  z-index: 1; pointer-events: none;
+}
+.book-cover-spine { /* 书脊高光 */
+  position: absolute; left: 9px; top: 5px; bottom: 5px; width: 2px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  z-index: 3; pointer-events: none;
+}
+.book-cover-inner { position: relative; z-index: 3; }
+.book-cover-title {
+  color: #e8a838;
+  font-size: 14px; font-weight: 800; line-height: 1.45;
+  letter-spacing: .5px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55), 0 0 12px rgba(232, 168, 56, 0.35);
+}
+.book-cover-author { color: rgba(255, 255, 255, 0.9); font-size: 10.5px; margin-top: 4px; }
+.book-cover-strip {
+  position: relative; z-index: 3;
+  margin-top: 10px;
+  padding: 3px 0;
+  text-align: center;
+  font-size: 9.5px; letter-spacing: 1.5px;
+  color: rgba(240, 208, 128, 0.95);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.book-card:hover .book-cover { /* 悬停：上浮 + 阴影加深 + 金色光晕 */
+  transform: translateY(-6px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(232, 168, 56, 0.25), 0 0 30px rgba(232, 168, 56, 0.15);
+}
 </style>
 </head>
 <body>
@@ -1547,9 +1602,14 @@ function bookCardHtml(b) {
   const list = problemsOfBook(b.id);
   const done = list.filter(function (p) { return isSolved(p.id); }).length;
   return '<div class="book-card" data-nav="#/book/' + b.id + '">' +
-    '<div class="book-cover" style="background:linear-gradient(160deg,' + b.coverFrom + ',' + b.coverTo + ')">' +
-    '  <div class="book-cover-title">' + b.coverTitle + '</div>' +
-    '  <div class="book-cover-author">' + esc(b.author) + ' 著</div>' +
+    '<div class="book-cover" style="background:linear-gradient(150deg,' + b.coverFrom + ' 0%,' + b.coverTo + ' 100%)">' +
+    '  <span class="book-cover-spine"></span>' +
+    '  <span class="book-cover-shine"></span>' +
+    '  <div class="book-cover-inner">' +
+    '    <div class="book-cover-title">' + b.coverTitle + '</div>' +
+    '    <div class="book-cover-author">' + esc(b.author) + ' 著</div>' +
+    '  </div>' +
+    '  <div class="book-cover-strip">' + esc(b.short) + '</div>' +
     '</div>' +
     '<div class="book-meta">' +
     '  <div class="book-name">' + esc(b.title) + '</div>' +
