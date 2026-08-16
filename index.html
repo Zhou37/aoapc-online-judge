@@ -16,51 +16,53 @@
 <style>
 /* ==================== 主题变量 ==================== */
 :root {
-  --bg: #0a1628;
-  --card: rgba(26, 42, 74, 0.72);
-  --card-solid: #1a2a4a;
-  --topbar-bg: linear-gradient(90deg, rgba(13, 31, 60, 0.94), rgba(18, 41, 74, 0.9));
-  --text: #8ab8e8;
-  --text-2: #a8b5c0;
-  --text-3: #5c6f8f;
-  --border: #1a3a6a;
-  --primary: #4a7db5;
-  --primary-2: #5a8dc5;
-  --success: #2d7d46;
-  --danger: #c0392b;
-  --warn: #4a7db5;
+  --bg: #0b1120;
+  --card: rgba(22, 32, 53, 0.78);
+  --card-solid: #162035;
+  --card-head: #0f1a30;
+  --topbar-bg: linear-gradient(135deg, #0b1120 0%, #162035 50%, #1a2a4a 100%);
+  --text: #e8e8e8;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
+  --border: rgba(232, 168, 56, 0.15);
+  --primary: #e8a838;
+  --primary-2: #d4880f;
+  --success: #2d8b46;
+  --danger: #b91c1c;
+  --warn: #e8a838;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
-  --code-bg: #0a1628;
-  --code-text: #8ab8e8;
-  --tint: rgba(74, 125, 181, 0.13);
-  --tint-strong: rgba(74, 125, 181, 0.24);
-  --aurora-accent: rgba(74, 125, 181, 0.5);
-  --aurora-green: rgba(45, 125, 70, 0.55);
+  --code-bg: #0b1120;
+  --code-text: #e8e8e8;
+  --tint: rgba(232, 168, 56, 0.15);
+  --tint-strong: rgba(232, 168, 56, 0.24);
+  --aurora-accent: rgba(232, 168, 56, 0.3);
+  --aurora-green: rgba(45, 139, 70, 0.3);
   --side-w: 320px;
   --top-pct: 45%;
   --judge-h: 200px;
 }
 [data-theme="light"] {
-  --bg: #eef2f8;
-  --card: rgba(255, 255, 255, 0.8);
+  --bg: #f4f1ea;
+  --card: rgba(255, 255, 255, 0.85);
   --card-solid: #ffffff;
-  --topbar-bg: linear-gradient(90deg, rgba(255, 255, 255, 0.94), rgba(240, 244, 250, 0.9));
-  --text: #17243c;
-  --text-2: #4a5a75;
-  --text-3: #8a98ad;
-  --border: #c8d2e2;
-  --primary: #4a7db5;
-  --primary-2: #5a8dc5;
-  --success: #2d7d46;
-  --danger: #c0392b;
-  --warn: #4a7db5;
-  --shadow: 0 8px 30px rgba(20, 40, 80, 0.14);
-  --code-bg: #0a1628;
-  --code-text: #8ab8e8;
-  --tint: rgba(74, 125, 181, 0.12);
-  --tint-strong: rgba(74, 125, 181, 0.22);
-  --aurora-accent: rgba(74, 125, 181, 0.32);
-  --aurora-green: rgba(45, 125, 70, 0.28);
+  --card-head: #f6f3ec;
+  --topbar-bg: linear-gradient(135deg, #f4f1ea 0%, #ffffff 50%, #fdf4e0 100%);
+  --text: #1e293b;
+  --text-2: #475569;
+  --text-3: #94a3b8;
+  --border: rgba(212, 136, 15, 0.35);
+  --primary: #d4880f;
+  --primary-2: #e8a838;
+  --success: #2d8b46;
+  --danger: #b91c1c;
+  --warn: #d4880f;
+  --shadow: 0 8px 30px rgba(60, 40, 0, 0.12);
+  --code-bg: #0b1120;
+  --code-text: #e8e8e8;
+  --tint: rgba(232, 168, 56, 0.12);
+  --tint-strong: rgba(232, 168, 56, 0.22);
+  --aurora-accent: rgba(232, 168, 56, 0.28);
+  --aurora-green: rgba(45, 139, 70, 0.22);
   --side-w: 320px;
   --top-pct: 45%;
   --judge-h: 200px;
@@ -68,13 +70,13 @@
 /* ==================== 动态极光背景 ==================== */
 #aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
 .blob { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
-.b1 { width: 46vw; height: 46vw; left: -10vw; top: -8vh; background: radial-gradient(circle, rgba(74, 125, 181, 0.15), transparent 70%); opacity: 1; animation: drift1 26s ease-in-out infinite alternate; }
-.b2 { width: 40vw; height: 40vw; right: -8vw; top: 14vh; background: radial-gradient(circle, rgba(74, 192, 181, 0.15), transparent 70%); opacity: 1; animation: drift2 32s ease-in-out infinite alternate; }
-.b3 { width: 36vw; height: 36vw; left: 34vw; bottom: -12vw; background: radial-gradient(circle, rgba(106, 77, 181, 0.15), transparent 72%); opacity: 1; animation: drift3 38s ease-in-out infinite alternate; }
-.aurora-sheen { position: absolute; inset: -40%; background: radial-gradient(ellipse at 30% 30%, rgba(74, 125, 181, 0.1), transparent 45%), radial-gradient(ellipse at 70% 60%, rgba(74, 192, 181, 0.1), transparent 45%), radial-gradient(ellipse at 50% 80%, rgba(106, 77, 181, 0.1), transparent 45%); background-size: 160% 160%; animation: aurora 15s ease-in-out infinite alternate; }
+.b1 { width: 46vw; height: 46vw; left: -10vw; top: -8vh; background: radial-gradient(circle, rgba(232, 168, 56, 0.14), transparent 70%); opacity: 1; animation: drift1 26s ease-in-out infinite alternate; }
+.b2 { width: 40vw; height: 40vw; right: -8vw; top: 14vh; background: radial-gradient(circle, rgba(42, 74, 122, 0.16), transparent 70%); opacity: 1; animation: drift2 32s ease-in-out infinite alternate; }
+.b3 { width: 36vw; height: 36vw; left: 34vw; bottom: -12vw; background: radial-gradient(circle, rgba(232, 168, 56, 0.1), transparent 72%); opacity: 1; animation: drift3 38s ease-in-out infinite alternate; }
+.aurora-sheen { position: absolute; inset: -40%; background: radial-gradient(ellipse at 30% 30%, rgba(232, 168, 56, 0.08), transparent 45%), radial-gradient(ellipse at 70% 60%, rgba(42, 74, 122, 0.1), transparent 45%), radial-gradient(ellipse at 50% 80%, rgba(232, 168, 56, 0.06), transparent 45%); background-size: 160% 160%; animation: aurora 15s ease-in-out infinite alternate; }
 @keyframes aurora { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-3%, 2%) scale(1.05); } 100% { transform: translate(3%, -2%) scale(1.08); } }
 #particleCanvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-#mouseGlow { position: fixed; left: 0; top: 0; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(74, 125, 181, 0.15), transparent 62%); z-index: -1; pointer-events: none; opacity: 0; will-change: transform; }
+#mouseGlow { position: fixed; left: 0; top: 0; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(232, 168, 56, 0.12), transparent 62%); z-index: -1; pointer-events: none; opacity: 0; will-change: transform; }
 @keyframes drift1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(12vw, 10vh) scale(1.15); } }
 @keyframes drift2 { from { transform: translate(0, 0) scale(1); } to { transform: translate(-10vw, 14vh) scale(1.1); } }
 @keyframes drift3 { from { transform: translate(0, 0) scale(1); } to { transform: translate(10vw, -8vh) scale(1.12); } }
@@ -116,22 +118,22 @@ body.resizing #judgePanel { transition: none; }
 #judgeBody { flex: 1; min-height: 0; overflow: auto; }
 #judgeToggle { flex: none; }
 /* ==================== CodeMirror 定制深色主题（aoapc-dark） ==================== */
-.cm-s-aoapc-dark.CodeMirror { background: #0a1628; color: #8ab8e8; }
-.cm-s-aoapc-dark .CodeMirror-gutters { background: #0d1f3c; border-right: 1px solid #1a3a6a; }
-.cm-s-aoapc-dark .CodeMirror-linenumber { color: #4d607f; }
-.cm-s-aoapc-dark .CodeMirror-cursor { border-left: 2px solid #4a7db5; }
-.cm-s-aoapc-dark .CodeMirror-selected { background: rgba(74, 125, 181, 0.2); }
-.cm-s-aoapc-dark .CodeMirror-line::selection, .cm-s-aoapc-dark .CodeMirror-line > span::selection, .cm-s-aoapc-dark .CodeMirror-line > span > span::selection { background: rgba(74, 125, 181, 0.2); }
-.cm-s-aoapc-dark .CodeMirror-activeline-background { background: rgba(26, 42, 74, 0.65); }
-.cm-s-aoapc-dark .CodeMirror-matchingbracket { color: #5a8dc5 !important; outline: 1px solid rgba(74, 125, 181, 0.55); }
-.cm-s-aoapc-dark span.cm-keyword { color: #5a8dc5; }
-.cm-s-aoapc-dark span.cm-number { color: #7fb069; }
-.cm-s-aoapc-dark span.cm-string { color: #8fbf6a; }
-.cm-s-aoapc-dark span.cm-comment { color: #5c6f8f; font-style: italic; }
-.cm-s-aoapc-dark span.cm-type, .cm-s-aoapc-dark span.cm-builtin { color: #4a7db5; }
-.cm-s-aoapc-dark span.cm-variable, .cm-s-aoapc-dark span.cm-def { color: #8ab8e8; }
-.cm-s-aoapc-dark span.cm-operator { color: #a8b5c0; }
-.cm-s-aoapc-dark span.cm-atom { color: #6ea8e0; }
+.cm-s-aoapc-dark.CodeMirror { background: #0b1120; color: #e8e8e8; }
+.cm-s-aoapc-dark .CodeMirror-gutters { background: #101a30; border-right: 1px solid rgba(232, 168, 56, 0.12); }
+.cm-s-aoapc-dark .CodeMirror-linenumber { color: #3d4c63; }
+.cm-s-aoapc-dark .CodeMirror-cursor { border-left: 2px solid #e8a838; }
+.cm-s-aoapc-dark .CodeMirror-selected { background: rgba(232, 168, 56, 0.18); }
+.cm-s-aoapc-dark .CodeMirror-line::selection, .cm-s-aoapc-dark .CodeMirror-line > span::selection, .cm-s-aoapc-dark .CodeMirror-line > span > span::selection { background: rgba(232, 168, 56, 0.18); }
+.cm-s-aoapc-dark .CodeMirror-activeline-background { background: rgba(22, 32, 53, 0.65); }
+.cm-s-aoapc-dark .CodeMirror-matchingbracket { color: #f0d080 !important; outline: 1px solid rgba(232, 168, 56, 0.5); }
+.cm-s-aoapc-dark span.cm-keyword { color: #e8a838; }
+.cm-s-aoapc-dark span.cm-number { color: #f0d080; }
+.cm-s-aoapc-dark span.cm-string { color: #6ee7a0; }
+.cm-s-aoapc-dark span.cm-comment { color: #64748b; font-style: italic; }
+.cm-s-aoapc-dark span.cm-type, .cm-s-aoapc-dark span.cm-builtin { color: #e8a838; }
+.cm-s-aoapc-dark span.cm-variable, .cm-s-aoapc-dark span.cm-def { color: #e8e8e8; }
+.cm-s-aoapc-dark span.cm-operator { color: #94a3b8; }
+.cm-s-aoapc-dark span.cm-atom { color: #f0d080; }
 .CodeMirror-hint-active { background: var(--primary) !important; color: #0d2240 !important; }
 /* ==================== 基础 ==================== */
 * { box-sizing: border-box; }
@@ -778,6 +780,106 @@ a { color: inherit; }
 /* ---- 页面切换淡出 ---- */
 @keyframes pageOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
 .page-out { animation: pageOut .12s ease forwards; }
+
+/* ==================== 配色重构 v3（暖金 + 深色高级感） ==================== */
+/* ---- 字体与滚动条 ---- */
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.CodeMirror, .code-block, .run-output, .tc-block pre, .tc-actual, #runInput { font-family: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace; }
+.hs-value, .stat-big { font-family: "JetBrains Mono", Consolas, Menlo, monospace; }
+::-webkit-scrollbar-track { background: #0b1120; }
+::-webkit-scrollbar-thumb { background: #2a4a7a; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #e8a838; }
+/* ---- 顶栏 ---- */
+#topbar { border-bottom: 1px solid rgba(232, 168, 56, 0.2); }
+.logo { color: #e8a838; }
+.search-wrap #globalSearch { background: rgba(255, 255, 255, 0.06); border-color: rgba(232, 168, 56, 0.15); color: #e8e8e8; }
+#globalSearch:focus { border-color: #e8a838 !important; box-shadow: 0 0 0 3px rgba(232, 168, 56, 0.15) !important; }
+.s-item:hover { background: rgba(232, 168, 56, 0.09); }
+/* ---- 统计卡片（4 个数字卡片） ---- */
+.hs-card { background: #162035; border: 1px solid rgba(232, 168, 56, 0.12); }
+.hs-card:hover { transform: translateY(-2px); border-color: rgba(232, 168, 56, 0.3); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42); }
+.hs-label { color: #94a3b8; font-size: 14px; }
+.hs-value { color: #f0d080; text-shadow: 0 0 20px rgba(232, 168, 56, 0.3); }
+.hs-value.low { color: #f59e0b; text-shadow: 0 0 20px rgba(245, 158, 11, 0.3); }
+.hs-value.high { color: #2d8b46; text-shadow: 0 0 20px rgba(45, 139, 70, 0.3); }
+/* ---- 书籍卡片 ---- */
+.book-card { background: #162035; border: 1px solid rgba(232, 168, 56, 0.15); }
+.book-card:hover { background: linear-gradient(135deg, #162035 0%, #1a2a4a 100%); border-color: rgba(232, 168, 56, 0.35); }
+.book-cover { width: 100px; height: 140px; border: 2px solid rgba(232, 168, 56, 0.3); }
+.book-cover-title { color: #e8a838; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+.book-cover-author { color: rgba(255, 255, 255, 0.88); }
+.book-name { color: #e8a838 !important; font-size: 20px; }
+.book-blurb { color: #94a3b8; font-size: 14px; }
+.ring-text { color: #f0d080; }
+.book-enter { background: linear-gradient(135deg, #e8a838 0%, #d4880f 100%); color: #0b1120; border: none; box-shadow: 0 4px 14px rgba(232, 168, 56, 0.25); }
+.book-enter:hover { transform: scale(1.02); box-shadow: 0 4px 20px rgba(232, 168, 56, 0.3); background: linear-gradient(135deg, #f0b34c 0%, #e8a838 100%); }
+/* ---- 左侧边栏 ---- */
+#sidebar { background: #0b1120; border-right: 1px solid rgba(232, 168, 56, 0.08); }
+.side-home:hover { background: rgba(232, 168, 56, 0.05); }
+.side-book-name { color: #e8a838; font-size: 15px; font-weight: 700; }
+.side-book-count { background: rgba(232, 168, 56, 0.12); color: #f0d080; }
+.side-ch { color: #94a3b8; border-left: 3px solid transparent; }
+.side-ch:hover { background: rgba(232, 168, 56, 0.05); border-left-color: rgba(232, 168, 56, 0.5); }
+.side-ch.active { background: rgba(232, 168, 56, 0.1); color: #f0d080; border-left: 3px solid #e8a838; font-weight: 600; }
+.side-ch-bar { width: 36px; height: 4px; border-radius: 2px; background: #1a2a4a; }
+.side-ch-bar i { background: #e8a838; border-radius: 2px; }
+.side-ch em { color: #94a3b8; font-size: 12px; }
+.side-ch.active em { color: #f0d080; }
+.side-book-chapters.open { border-top-color: rgba(232, 168, 56, 0.1); }
+.side-book-block + .side-book-block { border-top-color: rgba(232, 168, 56, 0.08); }
+/* ---- 继续刷题 ---- */
+.recent-section .sec-head h3 { color: #e8a838; }
+.recent-card { background: #162035; border: 1px solid rgba(232, 168, 56, 0.08); }
+.recent-card:hover { transform: translateY(-3px); border-color: rgba(232, 168, 56, 0.2); background: linear-gradient(135deg, #162035 0%, #1a2a4a 100%); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42); }
+.recent-code { color: #e8a838; }
+.recent-title { color: #e8e8e8; }
+.recent-ch { color: #94a3b8; font-size: 12px; }
+.recent-state-chip.done { background: #2d8b46; color: #ffffff; }
+.recent-state-chip.todo { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+/* ---- 底部状态栏 ---- */
+#statusbar { background: rgba(11, 17, 32, 0.9); border-top: 1px solid rgba(232, 168, 56, 0.08); color: #94a3b8; font-size: 12px; }
+#sbLeft { color: #e8a838; }
+#sbRight { color: #f0d080; }
+/* ---- 按钮统一样式 ---- */
+.btn { border-radius: 8px; }
+.btn.primary { background: linear-gradient(135deg, #e8a838 0%, #d4880f 100%); color: #0b1120; box-shadow: 0 6px 16px rgba(232, 168, 56, 0.25); }
+.btn.primary:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 4px 20px rgba(232, 168, 56, 0.3); }
+.btn.ghost { background: transparent; border: 1px solid rgba(232, 168, 56, 0.3); color: #e8a838; }
+.btn.ghost:hover { background: rgba(232, 168, 56, 0.1); border-color: rgba(232, 168, 56, 0.5); color: #f0d080; }
+.icon-btn { background: transparent; border-color: rgba(232, 168, 56, 0.2); color: #e8e8e8; }
+.icon-btn:hover { color: #e8a838; }
+/* ---- 章节卡片与进度条 ---- */
+.ch-card:hover { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); border-color: rgba(232, 168, 56, 0.3); }
+.bar { background: #1a2a4a; }
+.bar i { background: linear-gradient(90deg, #e8a838, #f0c060); }
+.stats-ch-bar { background: #1a2a4a; }
+.stats-ch-bar i { background: linear-gradient(90deg, #2d8b46, #3fae58); }
+/* ---- 题目列表 / 标签 / 徽章 / 面包屑 ---- */
+.p-row { background: #162035; border: 1px solid rgba(232, 168, 56, 0.15); }
+.p-row:hover { border-color: #e8a838; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4); }
+.p-code.ex { background: rgba(232, 168, 56, 0.15); color: #e8a838; }
+.p-code.hw { background: rgba(45, 139, 70, 0.18); color: #6ee7a0; }
+.tag { background: rgba(232, 168, 56, 0.1); color: #e8a838; }
+.badge.ex, .badge.hw { background: rgba(232, 168, 56, 0.15); color: #e8a838; }
+.badge.solved { background: rgba(45, 139, 70, 0.18); color: #6ee7a0; }
+.badge.unsolved { background: rgba(148, 163, 184, 0.14); color: #94a3b8; }
+.crumb a { color: #e8a838; }
+.stars .star.on.lv1 { color: #f0c060; }
+.stars .star.on.lv2 { color: #e8a838; }
+.stars .star.on.lv3 { color: #d4880f; }
+.limits-box { background: rgba(232, 168, 56, 0.07); border-color: rgba(232, 168, 56, 0.3); }
+/* ---- 编辑器与评测区 ---- */
+[data-theme="dark"] #editorWrap { background: #0b1120; }
+.editor-loading { background: rgba(11, 17, 32, 0.6); }
+.spinner { border-color: rgba(232, 168, 56, 0.25); border-top-color: #e8a838; }
+.CodeMirror-hint-active { color: #0b1120 !important; }
+.hash-state { background: rgba(232, 168, 56, 0.14); color: #e8a838; }
+.hash-state.set { background: rgba(45, 139, 70, 0.16); color: #6ee7a0; }
+.tc-card[data-state="pass"] { border-color: rgba(45, 139, 70, 0.6); box-shadow: 0 2px 10px rgba(45, 139, 70, 0.16); }
+.tc-card[data-state="fail"] { border-color: rgba(185, 28, 28, 0.6); box-shadow: 0 2px 10px rgba(185, 28, 28, 0.14); }
+.tc-card[data-state="running"] { border-color: rgba(232, 168, 56, 0.6); }
+#resizeTip { background: #101a30; color: #f0d080; border-color: rgba(232, 168, 56, 0.4); }
+.logo-badge { box-shadow: 0 4px 12px rgba(232, 168, 56, 0.3); }
 </style>
 </head>
 <body>
@@ -1191,8 +1293,8 @@ function progressRingHtml(done, total, size, stroke) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - (total ? done / total : 0));
   return '<span class="ring-wrap" style="width:' + size + 'px;height:' + size + 'px">' +
     '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
-    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(45,125,70,0.18)" stroke-width="' + stroke + '"/>' +
-    '<circle class="ring-fg" data-off="' + off + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#2d7d46" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#2a4a7a" stroke-width="' + stroke + '"/>' +
+    '<circle class="ring-fg" data-off="' + off + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#e8a838" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
     '</svg><span class="ring-text" style="font-size:' + (size / 4) + 'px">' + done + '/' + total + '</span></span>';
 }
 const CHAPTERS = buildChapters();
@@ -1402,7 +1504,7 @@ function bookCardHtml(b) {
     '  <div class="book-cover-author">' + esc(b.author) + ' 著</div>' +
     '</div>' +
     '<div class="book-meta">' +
-    '  <div class="book-name" style="color:' + b.accent + '">' + esc(b.title) + '</div>' +
+    '  <div class="book-name">' + esc(b.title) + '</div>' +
     '  <div class="book-blurb">' + esc(b.subtitle) + '</div>' +
     '  <div class="book-progress">' + progressRingHtml(done, list.length, 58, 5) +
     '    <span class="bp-label">已解决 <b style="color:var(--success)">' + done + '</b> / ' + list.length + ' 题</span></div>' +
@@ -1614,7 +1716,7 @@ function problemDescHtml(p) {
   const ch = chapterOf(p.chapterId);
   const solved = isSolved(p.id);
   const paras = p.description.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-  const hues = ['#4a7db5', '#5a8dc5', '#2d7d46', '#3aa05c', '#7fb069', '#8ab8e8'];
+  const hues = ['#e8a838', '#f0c060', '#2d8b46', '#6ee7a0', '#94a3b8', '#d4880f'];
   const tags = p.tags.map(function (t, i) {
     const c = hues[i % hues.length];
     return '<i class="tag" style="background:' + c + '1a;color:' + c + '">' + esc(t) + '</i>';
@@ -2014,17 +2116,17 @@ function initParticles() {
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext('2d');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLORS = ['138, 184, 232'];
+  const COLORS = ['232, 168, 56', '42, 74, 122'];
   let w = 0, h = 0, particles = [], raf = 0;
   function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
   function init() {
     particles = [];
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 50; i++) {
       particles.push({
         x: Math.random() * w, y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
         r: 2 + Math.random() * 4,
-        o: 0.3 + Math.random() * 0.2,
+        o: 0.2 + Math.random() * 0.2,
         c: COLORS[Math.floor(Math.random() * COLORS.length)]
       });
     }
@@ -2046,7 +2148,7 @@ function initParticles() {
         const dx = a.x - b.x, dy = a.y - b.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < 22500) {
-          ctx.strokeStyle = 'rgba(138, 184, 232,' + (0.16 * (1 - Math.sqrt(d2) / 150)).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(232, 168, 56,' + (0.14 * (1 - Math.sqrt(d2) / 150)).toFixed(3) + ')';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
